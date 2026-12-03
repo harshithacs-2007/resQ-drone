@@ -275,7 +275,11 @@ function tick(){
  $("peopleStatus").textContent=n===11?"11 LOCATIONS":n===7?"07 LOCATIONS":"SCANNING";
  $("groupCount").textContent=n>=7?"07 MARKED":"PENDING";$("individualCount").textContent=n>=11?"04 MARKED":"PENDING";
  $("locationStatus").textContent=n?"COORDINATES LOGGED":"SEARCHING";
- $("locationList").innerHTML=n?targets.slice(0,n).map((t,i)=>'<div class="location-item" data-target-index="'+i+'"><div class="loc-number">'+String(i+1).padStart(2,"0")+'</div><div><div class="loc-name">'+t.name+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
+ const registerIndices=n>=11?[0,7,8,9,10]:n>=7?[0]:[];
+ $("locationList").innerHTML=registerIndices.length?registerIndices.map((targetIndex,rowIndex)=>{
+  const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":"SCATTERED SURVIVOR · "+String(rowIndex).padStart(2,"0");
+  return '<div class="location-item" data-target-index="'+targetIndex+'"><div class="loc-number">'+(targetIndex===0?"07":String(rowIndex).padStart(2,"0"))+'</div><div><div class="loc-name">'+title+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>';
+ }).join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
  $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';
  $("temp").innerHTML=(28.6+Math.sin(elapsed/17)*.5).toFixed(1)+' <small>°C</small>';
  $("humidity").innerHTML=(64.2+Math.sin(elapsed/14)*.8).toFixed(1)+' <small>%</small>';
