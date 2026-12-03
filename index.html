@@ -305,14 +305,17 @@ button{font:inherit}
   ["SYSTEM","Demo completed · aircraft returned to ground"]
  ];
  function renderEvents(phase,finished){
-  const events=[eventText[0]];
-  for(let i=1;i<=phase;i++) events.push(eventText[i]);
-  if(finished)events.push(eventText[6]);
-  $("activityList").innerHTML=events.slice(-5).reverse().map((e,i)=>{
-   const sec=e===eventText[0]?0:e===eventText[1]?5:e===eventText[2]?24:e===eventText[3]?48:e===eventText[4]?72:e===eventText[5]?96:120;
-   return '<div class="activity-row"><span class="activity-time">'+formatTime(sec)+'</span><i class="activity-marker"></i><div class="activity-copy">'+e[1]+'<small>'+e[0]+' / DEMO EVENT</small></div></div>';
+  const timeline=[
+   {at:0,event:eventText[0]},{at:5,event:eventText[1]},{at:24,event:eventText[2]},
+   {at:48,event:eventText[3]},{at:72,event:eventText[4]},{at:96,event:eventText[5]}
+  ];
+  if(finished)timeline.push({at:120,event:eventText[6]});
+  const visible=timeline.filter(item=>item.at<=elapsed).slice(-5).reverse();
+  $("activityList").innerHTML=visible.map(item=>{
+   const e=item.event;
+   return '<div class="activity-row"><span class="activity-time">'+formatTime(item.at)+'</span><i class="activity-marker"></i><div class="activity-copy">'+e[1]+'<small>'+e[0]+' / DEMO EVENT</small></div></div>';
   }).join("");
-  $("eventCounter").textContent=String(Math.min(5,phase+1)).padStart(2,"0")+" / 05";
+  $("eventCounter").textContent=String(Math.min(6,timeline.filter(item=>item.at<=elapsed).length)).padStart(2,"0")+" / 06";
  }
  function render(){
   const phase=stageAt(elapsed),t=elapsed,pos=posAt(t),inFlight=t>=5&&t<120,returning=t>=96&&t<120,found=phase>=2?9:phase>=1?5:0;
