@@ -33,10 +33,10 @@
 <div id="map" aria-label="2D street map of VIT Chennai campus"></div><div class="map-shade"></div>
 <div class="app">
 <header class="topbar">
- <div class="brandline"><div class="brand-symbol">rQ</div><div class="wordmark">res<span>Q</span> crew</div><div class="brand-divider"></div><div class="mission-head"><span class="micro">MISSION</span><span class="mission-value">VIT CHENNAI · SEARCH &amp; RESCUE</span></div></div>
+ <div class="brandline"><div class="brand-symbol">rQ</div><div class="wordmark">res<span>Q</span> crew</div><div class="brand-divider"></div><div class="mission-head"><span class="micro">MISSION</span><span class="mission-value">VIT CHENNAI · RUNNING GROUND SEARCH</span></div></div>
  <div class="top-right"><div class="status-unit"><span class="indicator" id="aircraftIndicator"></span><div><div class="micro">AIRCRAFT STATUS</div><strong id="aircraftStatus">GROUND STANDBY</strong></div></div><div class="status-unit"><div><div class="micro">FLIGHT MODE</div><strong id="flightMode">STABILIZE</strong></div></div><div class="status-actions"><button class="icon-btn" id="recenter" title="Recenter map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button class="icon-btn" id="googleMaps" title="Open in Google Maps"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></button></div></div>
 </header>
-<div class="map-caption"><b>VIT CHENNAI</b> &nbsp; / &nbsp; CAMPUS SEARCH AREA &nbsp; / &nbsp; LIVE POSITION VIEW</div>
+<div class="map-caption"><b>VIT CHENNAI</b> &nbsp; / &nbsp; RUNNING GROUND &nbsp; / &nbsp; LIVE POSITION VIEW</div>
 <section class="left-stack">
  <section class="panel aircraft-card"><div class="panel-head"><span class="panel-title">AIRCRAFT</span><span class="pill" id="aircraftTag">STANDBY</span></div><div class="aircraft-main"><div class="drone-graphic"><svg viewBox="0 0 120 90"><path d="M60 39 31 26 13 18M60 39 89 26l18-8M60 39 31 55 13 65M60 39l29 16 18 10"/><path d="M48 35 60 28l12 7 4 18-16 10-16-10z"/><circle cx="13" cy="20" r="8"/><circle cx="107" cy="20" r="8"/><circle cx="13" cy="67" r="8"/><circle cx="107" cy="67" r="8"/></svg></div><div><div class="aircraft-name">S500 RESCUE UAV</div><div class="aircraft-sub">MISSION AIRCRAFT · RF-01</div><div class="specs"><div class="spec"><span>ARM STATE</span><b id="armState">DISARMED</b></div><div class="spec"><span>BATTERY</span><b id="batterySmall">97%</b></div><div class="spec"><span>POSITION</span><b id="positionState">HOME</b></div></div></div></div></section>
  <section class="panel mini-panel"><div class="panel-head"><span class="panel-title">FLIGHT TELEMETRY</span><span class="panel-sub">AIRFRAME</span></div><div class="mini-grid"><div class="mini-read"><div class="micro">ALTITUDE</div><strong id="altMini">0.0 <small>m</small></strong></div><div class="mini-read"><div class="micro">GROUND SPEED</div><strong id="speedMini">0.0 <small>m/s</small></strong></div></div></section>
@@ -45,7 +45,7 @@
 <section class="right-stack">
  <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div></div></section>
  <section class="panel navigation-panel"><div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">COMPASS</span></div><div class="nav-body"><div class="compass"><span class="direction n">N</span><span class="direction e">E</span><span class="direction s">S</span><span class="direction w">W</span><i class="needle" id="needle"></i><i class="compass-center"></i></div><div class="nav-values"><div><div class="micro">HEADING</div><div class="nav-value" id="heading">000<small>°</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="nav-value" id="homeDistance">0<small> m</small></div></div></div></div></section>
- <section class="panel people-panel"><div class="panel-head"><span class="panel-title">PERSON LOCATION REGISTER</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 07</small></strong><div class="people-caption">LOCATIONS IDENTIFIED</div></div><div class="people-caption" style="text-align:right">CAMPUS<br>SECTOR</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">PENDING</b></div></div></div></section>
+ <section class="panel people-panel"><div class="panel-head"><span class="panel-title">PERSON LOCATION REGISTER</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 11</small></strong><div class="people-caption">LOCATIONS IDENTIFIED</div></div><div class="people-caption" style="text-align:right">CAMPUS<br>SECTOR</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">PENDING</b></div></div></div></section>
  <section class="panel location-panel"><div class="panel-head"><span class="panel-title">MARKED LOCATIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div></div></section>
 </section>
 <section class="sensor-dock"><div class="sensor-head"><div class="sensor-head-left"><span class="panel-title">ENVIRONMENTAL TELEMETRY</span><span class="panel-sub">ONBOARD READINGS</span></div><span class="panel-sub">SIMULATED TELEMETRY</span></div><div class="sensor-grid">
@@ -61,16 +61,20 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (()=>{"use strict";
-const $=id=>document.getElementById(id),home=[12.84115,80.15455];
-const route=[[12.84115,80.15455],[12.84155,80.15483],[12.84192,80.15514],[12.84228,80.15543],[12.84263,80.15513],[12.84289,80.15475],[12.84256,80.15431],[12.84213,80.15402],[12.84168,80.15417],[12.84115,80.15455]];
+const $=id=>document.getElementById(id),home=[12.84245,80.15387];
+const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
 const targets=[
- {p:[12.84235,80.15416],name:"Academic Block 1 · North"},
- {p:[12.84239,80.15421],name:"Academic Block 1 · East"},
- {p:[12.84244,80.15425],name:"Academic Block 1 · South"},
- {p:[12.84231,80.15425],name:"Academic Block 1 · West"},
- {p:[12.84248,80.15413],name:"Academic Block 1 · Annex"},
- {p:[12.84191,80.15547],name:"Central Library vicinity"},
- {p:[12.84129,80.15406],name:"Sports Ground vicinity"}
+ {p:[12.84248,80.15386],name:"Running Ground · Group 01",group:"GROUP"},
+ {p:[12.84249,80.15388],name:"Running Ground · Group 02",group:"GROUP"},
+ {p:[12.84247,80.15389],name:"Running Ground · Group 03",group:"GROUP"},
+ {p:[12.84246,80.15385],name:"Running Ground · Group 04",group:"GROUP"},
+ {p:[12.84250,80.15384],name:"Running Ground · Group 05",group:"GROUP"},
+ {p:[12.84245,80.15390],name:"Running Ground · Group 06",group:"GROUP"},
+ {p:[12.84244,80.15387],name:"Running Ground · Group 07",group:"GROUP"},
+ {p:[12.84270,80.15368],name:"Running Ground · North edge",group:"SCATTERED"},
+ {p:[12.84223,80.15363],name:"Running Ground · West edge",group:"SCATTERED"},
+ {p:[12.84220,80.15408],name:"Running Ground · South edge",group:"SCATTERED"},
+ {p:[12.84272,80.15408],name:"Running Ground · East edge",group:"SCATTERED"}
 ];
 const map=L.map("map",{zoomControl:true,scrollWheelZoom:true,preferCanvas:true}).setView(home,18);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
@@ -81,9 +85,9 @@ const targetMarkers=[],targetIcons=[];
 let elapsed=0,lastCount=0;
 const events=[
  {at:0,text:"Aircraft initialized at launch position",meta:"FLIGHT OPERATIONS"},
- {at:12,text:"Search pattern underway across campus sector",meta:"NAVIGATION"},
- {at:32,text:"Cluster of five person locations identified",meta:"LOCATION REGISTER"},
- {at:59,text:"Two additional locations identified",meta:"LOCATION REGISTER"},
+ {at:12,text:"Search pattern underway within VIT Running Ground",meta:"NAVIGATION"},
+ {at:32,text:"Seven person locations identified at the running ground",meta:"LOCATION REGISTER"},
+ {at:59,text:"Four scattered person locations identified around the field",meta:"LOCATION REGISTER"},
  {at:83,text:"Environmental readings updated",meta:"SENSOR TELEMETRY"},
  {at:101,text:"Return route engaged",meta:"NAVIGATION"},
  {at:120,text:"Aircraft returned to launch position",meta:"FLIGHT OPERATIONS"}
@@ -108,11 +112,11 @@ function tick(){
  $("gps").textContent=flying?"3D FIX":"ACQUIRING";$("satellites").textContent=flying?"SATELLITES · 12":"SATELLITES · 00";
  const heading=Math.round((elapsed*3.1)%360);$("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';$("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";
  $("homeDistance").innerHTML=(flying?Math.round(24+Math.sin(elapsed/9)*8):0)+'<small> m</small>';
- const n=elapsed>=59?7:elapsed>=32?5:0;
+ const n=elapsed>=59?11:elapsed>=32?7:0;
  if(n!==lastCount){renderLocations(n);lastCount=n}
- $("peopleCount").innerHTML=String(n).padStart(2,"0")+' <small>/ 07</small>';
- $("peopleStatus").textContent=n===7?"7 LOCATIONS":n?"5 LOCATIONS":"SCANNING";
- $("groupCount").textContent=n>=5?"05 MARKED":"PENDING";$("individualCount").textContent=n>=7?"02 MARKED":"PENDING";
+ $("peopleCount").innerHTML=String(n).padStart(2,"0")+' <small>/ 11</small>';
+ $("peopleStatus").textContent=n===11?"11 LOCATIONS":n===7?"7 LOCATIONS":"SCANNING";
+ $("groupCount").textContent=n>=7?"07 MARKED":"PENDING";$("individualCount").textContent=n>=11?"04 MARKED":"PENDING";
  $("locationStatus").textContent=n? "COORDINATES LOGGED":"SEARCHING";
  $("locationList").innerHTML=n?targets.slice(0,n).map((t,i)=>'<div class="location-item"><div class="loc-number">'+String(i+1).padStart(2,"0")+'</div><div><div class="loc-name">'+t.name+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
  $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';
@@ -125,7 +129,7 @@ function tick(){
  if(elapsed>=120){clearInterval(timer);$("aircraftStatus").textContent="GROUND STANDBY";$("aircraftTag").textContent="STANDBY";$("armState").textContent="DISARMED";$("flightMode").textContent="STABILIZE";$("aircraftIndicator").style.background="#efad58";$("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>'}
 }
 $("recenter").addEventListener("click",()=>map.flyTo(home,18,{duration:.8}));
-$("googleMaps").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84115,80.15455,18z","_blank","noopener"));
+$("googleMaps").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84245,80.15387,19z","_blank","noopener"));
 renderLocations(0);setTimeout(()=>map.invalidateSize(),300);
 const timer=setInterval(tick,1000);
 })();
