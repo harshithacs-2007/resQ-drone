@@ -148,7 +148,7 @@ const targets=[
 ];
 const map=new maplibregl.Map({
  container:"map",
- style:"https://tiles.openfreemap.org/styles/positron",
+ style:"https://tiles.openfreemap.org/styles/liberty",
  center:home,
  zoom:18.35,
  pitch:38,
@@ -167,20 +167,6 @@ const map=new maplibregl.Map({
 });
 map.addControl(new maplibregl.ScaleControl({maxWidth:100,unit:"metric"}),"bottom-right");
 let aircraftMarker=null, targetMarkers=[],markerByIndex={},elapsed=0,lastCount=0,timer=null,peopleVisible=true,routeVisible=true;
-function addBuildings(){
- const layers=map.getStyle().layers||[];
- const labelLayer=layers.find(l=>l.type==="symbol"&&l.layout&&l.layout["text-field"]);
- const before=labelLayer?labelLayer.id:undefined;
- if(!map.getLayer("resq-3d-buildings")){
-  map.addLayer({id:"resq-3d-buildings",source:"openmaptiles","source-layer":"building",type:"fill-extrusion",minzoom:14,
-   paint:{
-    "fill-extrusion-color":["interpolate",["linear"],["coalesce",["get","render_height"],["get","height"],8],0,"#c9d0c8",25,"#aebbb0",70,"#87988f"],
-    "fill-extrusion-height":["interpolate",["linear"],["zoom"],14,0,16,["coalesce",["get","render_height"],["get","height"],8]],
-    "fill-extrusion-base":["coalesce",["get","render_min_height"],0],
-    "fill-extrusion-opacity":0.94
-   }},before);
- }
-}
 function makeAircraftElement(){
  const el=document.createElement("div");el.className="aircraft-pin";
  el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12 7 7 4 4M16 12l9-5 3-3M16 20l-9 5-3 3M16 20l9 5 3 3M12 13l4-3 4 3v6l-4 3-4-3z"/><circle cx="4" cy="4" r="2.2"/><circle cx="28" cy="4" r="2.2"/><circle cx="4" cy="28" r="2.2"/><circle cx="28" cy="28" r="2.2"/><path d="M16 15v2m-1-1h2"/></svg>';
@@ -294,8 +280,7 @@ function tick(){
   $("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>';
  }
 }
-map.on("load",()=>{
- addBuildings();
+map.on("style.load",()=>{
  map.addSource("resq-route",{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:[[home[1],home[0]],[home[1],home[0]]]},properties:{}}});
  map.addSource("resq-plan",{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:route.map(p=>[p[1],p[0]])},properties:{}}});
  map.addLayer({id:"resq-plan-line",type:"line",source:"resq-plan",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#b9853e","line-width":2,"line-opacity":0.28,"line-dasharray":[1,3]}});
