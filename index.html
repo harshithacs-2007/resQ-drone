@@ -1,388 +1,243 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d10">
-<title>resQ crew — Search & Rescue Command</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0d"><title>resQ crew | Rescue Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{
- --bg:#090d10;--surface:#0e151a;--surface-2:#121c22;--surface-3:#17232a;
- --stroke:#27353d;--stroke-soft:#1d2930;--text:#e9f0f2;--muted:#91a0a8;--dim:#65747c;
- --orange:#eea94f;--orange-soft:#332719;--cyan:#78c7d8;--green:#70cba1;--red:#f06b70;
- --mono:"DM Mono",monospace;--sans:"Manrope",sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
-body{background-image:linear-gradient(90deg,rgba(117,151,163,.025) 1px,transparent 1px),linear-gradient(rgba(117,151,163,.025) 1px,transparent 1px);background-size:36px 36px}
-button{font:inherit}
-.app{min-height:100vh;display:grid;grid-template-columns:62px minmax(0,1fr)}
-.rail{position:sticky;top:0;height:100vh;border-right:1px solid var(--stroke-soft);background:#0b1115;display:flex;flex-direction:column;align-items:center;padding:15px 0;gap:12px;z-index:700}
-.brandmark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #a97439;color:var(--orange);font-size:17px;font-weight:800;letter-spacing:-2px;transform:skew(-5deg);margin-bottom:25px}
-.rail-btn{width:36px;height:36px;border:1px solid transparent;background:transparent;color:#788890;display:grid;place-items:center;border-radius:5px;cursor:pointer}
-.rail-btn.active{color:var(--orange);background:#211a12;border-color:#5c4327}
-.rail-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rail-spacer{flex:1}
-.rail-state{writing-mode:vertical-rl;transform:rotate(180deg);font:8px var(--mono);letter-spacing:.16em;color:var(--dim)}
-.workspace{min-width:0;max-width:1900px;width:100%;margin:0 auto;padding:0 26px 18px}
-.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--stroke);gap:18px}
-.identity{display:flex;align-items:center;gap:13px;min-width:250px}
-.wordmark{font-size:18px;font-weight:800;letter-spacing:-1.1px}.wordmark span{color:var(--orange)}
-.identity-divider{height:27px;width:1px;background:var(--stroke)}
-.identity-copy{font:8px/1.7 var(--mono);letter-spacing:.11em;color:var(--muted)}
-.top-meta{display:flex;align-items:center;gap:19px;font:9px var(--mono);color:var(--muted)}
-.demo-chip{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #6b4b28;color:#f2c17f;background:#211a12;letter-spacing:.08em}
-.demo-chip i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px #eea94f18}
-.clock{color:#d1dce0;letter-spacing:.04em}
-.header-line{min-height:86px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--stroke)}
-.page-title .kicker{font:8px var(--mono);letter-spacing:.17em;color:var(--muted);margin-bottom:6px}
-.page-title h1{font-size:22px;line-height:1.2;letter-spacing:-.8px;margin:0;font-weight:700}
-.page-title h1 span{font-weight:400;color:#82929a}
-.mission-meta{display:flex;align-items:center;gap:20px}
-.meta-block{padding-left:17px;border-left:1px solid var(--stroke)}
-.meta-label{display:block;color:var(--dim);font:8px var(--mono);letter-spacing:.13em;margin-bottom:6px}
-.meta-value{display:block;font:10px var(--mono);color:#dce5e8;letter-spacing:.03em}
-.status-live{color:var(--green)}
-.controlbar{display:flex;align-items:center;gap:8px;padding:13px 0 15px;border-bottom:1px solid var(--stroke)}
-.sequence-label{font:8px var(--mono);letter-spacing:.14em;color:var(--dim);margin-right:5px}
-.sequence{display:flex;align-items:center;gap:5px;flex:1;min-width:150px}
-.seq-step{height:3px;background:#26343b;flex:1;position:relative;cursor:pointer;border:0;padding:0}
-.seq-step:after{content:"";position:absolute;inset:-7px 0}
-.seq-step.done,.seq-step.current{background:var(--orange)}
-.seq-step.current{box-shadow:0 0 9px #eea94f55}
-.elapsed{font:9px var(--mono);color:#c8d3d8;white-space:nowrap;margin:0 12px}
-.control{height:31px;padding:0 12px;border:1px solid #3a4a53;background:#111a20;color:#dce5e8;font:9px var(--mono);letter-spacing:.04em;border-radius:3px;cursor:pointer;transition:.15s}
-.control:hover:not(:disabled){border-color:var(--orange);color:#fff}
-.control.primary{background:var(--orange);border-color:var(--orange);color:#1b140c;font-weight:500}
-.control:disabled{opacity:.35;cursor:not-allowed}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:13px;padding-top:14px;align-items:stretch}
-.map-panel{min-width:0;border:1px solid var(--stroke);background:var(--surface);position:relative}
-.panel-head{height:49px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--stroke-soft)}
-.panel-heading{font:9px var(--mono);letter-spacing:.13em;color:#d6e0e3}
-.panel-heading small{color:var(--dim);font-size:8px;margin-left:8px;letter-spacing:.04em}
-.map-tools{display:flex;align-items:center;gap:13px;font:8px var(--mono);color:var(--muted)}
-.map-tools .map-state{color:var(--cyan)}
-.map-stage{position:relative}
-#map{height:520px;width:100%;background:#101a20}
-.map-hud{position:absolute;z-index:500;pointer-events:none;top:13px;left:13px;display:flex;flex-direction:column;gap:6px}
-.hud-box{background:#091116eF;border:1px solid #35434b;padding:8px 10px;min-width:130px;box-shadow:0 4px 16px #0005}
-.hud-label{font:7px var(--mono);letter-spacing:.14em;color:var(--dim)}
-.hud-value{font:10px var(--mono);color:#e5edef;margin-top:5px}
-.map-coord{position:absolute;z-index:500;pointer-events:none;right:13px;top:13px;background:#091116ef;border:1px solid #35434b;padding:8px 10px;font:8px var(--mono);color:#d2dce0}
-.map-legend{position:absolute;z-index:500;bottom:13px;left:13px;background:#091116ef;border:1px solid #35434b;padding:9px 11px;display:flex;gap:15px;pointer-events:none}
-.legend-item{display:flex;align-items:center;gap:6px;font:7px var(--mono);letter-spacing:.07em;color:#c0cbd0}
-.legend-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
-.map-scale{position:absolute;right:13px;bottom:13px;z-index:500;background:#091116ef;border:1px solid #35434b;padding:8px 10px;font:7px var(--mono);color:#9eafb7}
-.map-bottom{min-height:52px;border-top:1px solid var(--stroke-soft);display:grid;grid-template-columns:1.2fr .8fr .8fr;align-items:center}
-.map-stat{padding:0 15px;border-right:1px solid var(--stroke-soft)}
-.map-stat:last-child{border:0}
-.map-stat span{display:block;color:var(--dim);font:7px var(--mono);letter-spacing:.14em;margin-bottom:5px}
-.map-stat strong{font:10px var(--mono);font-weight:400;color:#dce5e8}
-.side-stack{display:flex;flex-direction:column;gap:13px;min-width:0}
-.side-panel{border:1px solid var(--stroke);background:var(--surface)}
-.aircraft-main{padding:14px 15px 12px}
-.aircraft-status{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.aircraft-name{font-size:13px;font-weight:700;letter-spacing:-.3px}
-.state-pill{font:7px var(--mono);letter-spacing:.1em;border:1px solid #3e4c53;padding:5px 7px;color:var(--orange)}
-.aircraft-visual{height:86px;background:linear-gradient(110deg,#14222a,#0d171d);border:1px solid #263a44;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.aircraft-visual:before,.aircraft-visual:after{content:"";position:absolute;background:#2b424d}
-.aircraft-visual:before{height:1px;width:100%;top:50%}.aircraft-visual:after{width:1px;height:100%;left:50%}
-.crosshair{width:38px;height:38px;position:relative;z-index:1;color:var(--cyan)}
-.crosshair svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.3}
-.aircraft-caption{position:absolute;right:9px;bottom:7px;font:7px var(--mono);color:#7d939e}
-.aircraft-state{font:8px var(--mono);color:var(--muted);margin-top:10px;display:flex;justify-content:space-between}
-.flight-grid{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--stroke-soft)}
-.flight-cell{padding:11px 14px;border-right:1px solid var(--stroke-soft);border-bottom:1px solid var(--stroke-soft)}
-.flight-cell:nth-child(2n){border-right:0}.flight-cell:nth-last-child(-n+2){border-bottom:0}
-.cell-label{font:7px var(--mono);letter-spacing:.13em;color:var(--dim)}
-.cell-value{font:18px var(--mono);letter-spacing:-1px;color:#edf2f3;margin-top:7px}
-.cell-value em{font-style:normal;font-size:9px;color:#87969e;letter-spacing:0}
-.cell-sub{font:7px var(--mono);color:var(--dim);margin-top:4px}
-.battery-line{height:3px;background:#26343b;margin-top:8px}.battery-line i{display:block;height:100%;width:98%;background:var(--green)}
-.people-panel{padding:14px 15px 13px}
-.people-top{display:flex;justify-content:space-between;align-items:flex-start}
-.people-number{font:36px/.95 var(--mono);letter-spacing:-3px;color:#f1f4f4}
-.people-number small{font:9px var(--mono);color:var(--dim);letter-spacing:0}
-.people-caption{font:7px var(--mono);color:var(--dim);letter-spacing:.12em;margin-top:7px}
-.people-label{font:8px var(--mono);color:var(--red);border:1px solid #67363b;padding:5px 7px}
-.detection-list{margin-top:14px;border-top:1px solid var(--stroke-soft)}
-.detection-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--stroke-soft);font:8px var(--mono);color:#c0cbd0}
-.detection-row:last-child{border-bottom:0;padding-bottom:0}
-.detection-row span:last-child{color:var(--muted)}
-.lower-grid{display:grid;grid-template-columns:1.25fr .95fr;gap:13px;padding-top:13px}
-.lower-panel{border:1px solid var(--stroke);background:var(--surface);min-width:0}
-.lower-head{height:43px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--stroke-soft)}
-.lower-title{font:8px var(--mono);letter-spacing:.14em;color:#d5dfe2}
-.lower-note{font:7px var(--mono);color:var(--dim)}
-.sensor-grid{display:grid;grid-template-columns:repeat(3,1fr)}
-.sensor-cell{padding:12px 13px;border-right:1px solid var(--stroke-soft);border-bottom:1px solid var(--stroke-soft);min-height:72px}
-.sensor-cell:nth-child(3n){border-right:0}
-.sensor-cell:nth-last-child(-n+3){border-bottom:0}
-.sensor-head{display:flex;justify-content:space-between;gap:8px;font:7px var(--mono);color:var(--dim);letter-spacing:.08em}
-.sensor-val{font:16px var(--mono);letter-spacing:-.5px;margin-top:8px;color:#e7eff1}
-.sensor-unit{font-size:8px;color:#8a9aa2}
-.sensor-foot{font:7px var(--mono);color:var(--dim);margin-top:4px}
-.sensor-foot .ok{color:var(--green)}
-.activity-list{padding:3px 14px 6px}
-.activity-row{display:grid;grid-template-columns:43px 9px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--stroke-soft)}
-.activity-row:last-child{border-bottom:0}
-.activity-time{font:7px var(--mono);color:var(--dim);padding-top:2px}
-.activity-marker{width:6px;height:6px;border-radius:50%;background:var(--orange);margin-top:4px;box-shadow:0 0 0 3px #eea94f17}
-.activity-copy{font-size:8px;color:#d6e0e3;line-height:1.45}
-.activity-copy small{display:block;color:var(--dim);font:7px var(--mono);margin-top:3px}
-.footer{display:flex;align-items:center;justify-content:space-between;padding:15px 1px 0;color:var(--dim);font:7px var(--mono);letter-spacing:.1em}
-.footer-brand{font:800 14px var(--sans);letter-spacing:-.7px;color:#dce5e8}.footer-brand span{color:var(--orange)}
-.marker-drone{width:27px;height:27px;border-radius:50%;background:#132c37;border:1px solid #77c9dd;display:grid;place-items:center;box-shadow:0 0 0 5px #78c7d822,0 0 18px #78c7d866;color:#9de3ef;font:11px var(--mono)}
-.marker-person{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#4a2025;border:1px solid #f2787e;color:#fff;font:8px var(--mono);box-shadow:0 0 0 4px #f06b7022}
-.leaflet-container{font-family:var(--mono)}
-.leaflet-control-attribution{background:#091116d9!important;color:#788a93!important;font-size:7px!important}
-.leaflet-control-attribution a{color:#9aabb3!important}
-.leaflet-bar a{background:#101a20!important;color:#d9e4e8!important;border-color:#35434b!important}
-@media(max-width:1180px){.workspace{padding:0 17px 16px}.layout{grid-template-columns:minmax(0,1fr) 290px}.lower-grid{grid-template-columns:1fr}.map-panel #map{height:480px}}
-@media(max-width:850px){.app{grid-template-columns:48px minmax(0,1fr)}.rail{width:48px}.workspace{padding:0 12px 15px}.layout{grid-template-columns:1fr}.side-stack{display:grid;grid-template-columns:1fr 1fr;align-items:start}.map-panel #map{height:440px}.header-line{align-items:flex-start;padding:16px 0}.mission-meta{gap:8px}.meta-block{padding-left:9px}.top-meta{gap:8px}.identity{min-width:0}}
-@media(max-width:560px){.topbar{height:auto;min-height:64px;align-items:flex-start;padding:12px 0;flex-direction:column}.top-meta{width:100%;justify-content:space-between}.identity-copy{font-size:7px}.header-line{display:block}.page-title h1{font-size:19px}.mission-meta{margin-top:13px;justify-content:flex-start;flex-wrap:wrap}.meta-block:first-child{padding-left:0;border:0}.controlbar{flex-wrap:wrap}.sequence-label{width:100%}.sequence{order:2;flex-basis:100%}.elapsed{margin-left:auto}.map-panel #map{height:380px}.map-bottom{grid-template-columns:1fr 1fr}.map-stat:first-child{grid-column:1/-1;border-bottom:1px solid var(--stroke-soft);padding:10px 13px}.map-stat{padding:9px 13px}.side-stack{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr}.sensor-grid{grid-template-columns:repeat(2,1fr)}.sensor-cell:nth-child(3n){border-right:1px solid var(--stroke-soft)}.sensor-cell:nth-child(2n){border-right:0}.sensor-cell:nth-last-child(-n+3){border-bottom:1px solid var(--stroke-soft)}.sensor-cell:nth-last-child(-n+2){border-bottom:0}.footer{gap:8px;flex-wrap:wrap}.map-legend{gap:8px;padding:8px}.legend-item{font-size:6px}.map-coord{font-size:7px}.rail-btn{width:32px;height:32px}}
+:root{--bg:#080b0d;--glass:rgba(12,17,20,.89);--glass2:rgba(18,24,27,.93);--line:rgba(179,197,204,.17);--line2:rgba(179,197,204,.10);--white:#edf2f3;--muted:#9aa9ae;--dim:#69777c;--amber:#e9a452;--cyan:#82cbd6;--green:#8cc99c;--red:#e87578;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:var(--sans)}button{font:inherit}
+#map{position:fixed;inset:0;z-index:0;background:#17221f}.leaflet-container{background:#17221f;font-family:var(--mono)}
+.leaflet-control-attribution{background:rgba(5,8,9,.8)!important;color:#a2adb0!important;font-size:8px!important}.leaflet-control-attribution a{color:#d2dadd!important}
+.leaflet-control-zoom{border:1px solid #647177!important;box-shadow:0 4px 20px #0008!important}.leaflet-bar a{background:#11191d!important;color:#e8eff1!important;border-color:#435158!important}
+.map-vignette{position:fixed;inset:0;z-index:350;pointer-events:none;background:linear-gradient(90deg,rgba(4,7,9,.88) 0%,rgba(4,7,9,.5) 17%,rgba(4,7,9,.08) 42%,rgba(4,7,9,.16) 72%,rgba(4,7,9,.76) 100%),linear-gradient(180deg,rgba(3,5,6,.75),transparent 24%,transparent 69%,rgba(3,5,6,.68))}
+.app{position:relative;z-index:400;height:100%;width:100%;pointer-events:none}
+.nav{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:54px;background:rgba(5,8,10,.95);border-right:1px solid var(--line);display:flex;align-items:center;flex-direction:column;padding:12px 0 10px;gap:6px;backdrop-filter:blur(16px)}
+.brand-symbol{width:30px;height:30px;margin:4px 0 24px;display:grid;place-items:center;color:var(--amber);font-weight:800;font-size:17px;letter-spacing:-2px;border:1px solid #8a6031;transform:skew(-6deg)}
+.nav-btn{width:38px;height:38px;border:1px solid transparent;border-radius:6px;background:transparent;color:#93a1a5;display:grid;place-items:center;cursor:pointer}.nav-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{background:rgba(233,164,82,.15);border-color:rgba(233,164,82,.42);color:#f3bd78}.nav-spacer{flex:1}.nav-caption{writing-mode:vertical-rl;transform:rotate(180deg);font:7px var(--mono);letter-spacing:.17em;color:#56646a;margin-bottom:10px}
+.topbar{pointer-events:auto;position:absolute;left:54px;right:0;top:0;height:62px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(5,8,10,.9),rgba(5,8,10,.42));border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);gap:12px}
+.brandline{display:flex;align-items:center;gap:15px;min-width:200px}.wordmark{font:800 18px var(--sans);letter-spacing:-1px;color:#f1f4f4;white-space:nowrap}.wordmark span{color:var(--amber)}
+.brand-divider{height:25px;width:1px;background:var(--line)}.mission-head{display:flex;flex-direction:column;gap:4px}.micro{font:7px var(--mono);letter-spacing:.15em;color:var(--dim);text-transform:uppercase}.mission-value{font:10px var(--mono);color:#f0f3f3;letter-spacing:.035em}
+.top-status{display:flex;align-items:center;gap:18px}.top-unit{display:flex;align-items:center;gap:8px;white-space:nowrap}.top-unit strong{font:9px var(--mono);font-weight:400;color:#dce5e7}
+.indicator{width:6px;height:6px;background:var(--amber);border-radius:50%;box-shadow:0 0 0 4px rgba(233,164,82,.13)}.indicator.off{background:var(--red);box-shadow:0 0 0 4px rgba(232,117,120,.12)}
+.top-actions{display:flex;gap:6px}.icon-btn{width:30px;height:30px;border:1px solid var(--line);border-radius:4px;background:rgba(16,22,25,.7);color:#b6c1c4;display:grid;place-items:center;cursor:pointer}.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+.map-label{pointer-events:auto;position:absolute;right:18px;top:72px;padding:7px 9px;background:rgba(8,12,14,.8);border:1px solid var(--line);border-radius:3px;font:7px var(--mono);color:#d5dedf;letter-spacing:.08em;backdrop-filter:blur(8px)}.map-label a{color:#e8b36f;text-decoration:none;margin-left:8px}
+.panel{pointer-events:auto;background:var(--glass);border:1px solid var(--line);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.3);backdrop-filter:blur(18px);overflow:hidden}
+.left-stack{position:absolute;left:68px;top:78px;bottom:17px;width:300px;display:flex;flex-direction:column;gap:9px}
+.right-stack{position:absolute;right:17px;top:78px;bottom:17px;width:302px;display:flex;flex-direction:column;gap:9px}
+.panel-head{height:37px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2)}
+.panel-title{font:8px var(--mono);letter-spacing:.13em;color:#d7e0e2}.panel-sub{font:7px var(--mono);color:var(--dim);letter-spacing:.07em}
+.tag{font:7px var(--mono);letter-spacing:.09em;padding:4px 6px;border:1px solid rgba(233,164,82,.32);color:#f2bb73;background:rgba(233,164,82,.09);border-radius:2px}.tag.ok{border-color:rgba(140,201,156,.25);color:var(--green);background:rgba(140,201,156,.07)}
+.selected{flex:0 0 124px}.selected-main{display:grid;grid-template-columns:78px 1fr;gap:11px;padding:12px}
+.drone-graphic{height:76px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(36,49,51,.86),rgba(10,17,20,.8));border:1px solid var(--line2);border-radius:3px;color:#c1cbcb}
+.drone-graphic svg{width:68px;height:54px;stroke:currentColor;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.drone-id{font:600 12px var(--sans);letter-spacing:.02em}.drone-model{font:7px var(--mono);color:var(--muted);margin-top:3px}
+.drone-specs{display:grid;gap:6px;margin-top:9px}.spec-row{display:flex;align-items:center;justify-content:space-between;font:7px var(--mono);color:#a9b4b7}.spec-row b{font-weight:400;color:#e0e7e8}
+.device-panel{flex:0 0 172px}.device-list{padding:3px 12px}.device{min-height:43px;display:grid;grid-template-columns:25px 1fr auto;align-items:center;gap:8px;border-bottom:1px solid var(--line2)}.device:last-child{border-bottom:0}
+.device-icon{width:23px;height:23px;border:1px solid var(--line2);border-radius:4px;display:grid;place-items:center;color:#acb9bd}.device-icon svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.5}
+.device-name{font-size:9px;font-weight:600;color:#e0e6e7}.device-detail{font:7px var(--mono);color:var(--dim);margin-top:3px}.device-state{font:7px var(--mono);color:#c2cdcf}.device-state.pending{color:var(--amber)}
+.flight-panel{flex:0 0 146px}.flight-main{padding:12px}.flight-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.readout{padding:9px;background:rgba(4,9,11,.42);border:1px solid var(--line2);border-radius:3px;min-height:55px}.readout strong{display:block;font:18px var(--mono);letter-spacing:-.8px;color:#f1f4f3;margin-top:6px}.readout strong small{font:8px var(--mono);color:#9aa9ac;letter-spacing:0}.readout-foot{font:6px var(--mono);color:var(--dim);margin-top:4px}.battery-track{height:3px;background:#344044;margin-top:8px}.battery-track i{height:100%;width:97%;display:block;background:var(--green)}
+.findings{flex:0 0 136px}.findings-main{padding:12px}.people-total{display:flex;align-items:flex-end;justify-content:space-between}.people-total strong{font:31px/.9 var(--mono);letter-spacing:-2px;color:#f2f5f5}.people-total strong small{font:9px var(--mono);color:var(--dim);letter-spacing:0}.people-caption{font:7px var(--mono);letter-spacing:.12em;color:var(--muted);margin-top:6px}
+.finding-rows{margin-top:11px;border-top:1px solid var(--line2)}.finding-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line2);font:7px var(--mono);color:#c1cbcd}.finding-row:last-child{border-bottom:0}.finding-row span:last-child{color:var(--muted)}
+.compass-panel{flex:0 0 158px}.compass-content{padding:10px 12px;display:flex;align-items:center;gap:14px}
+.compass{width:112px;height:112px;flex:0 0 112px;position:relative;border:1px solid rgba(188,207,211,.25);border-radius:50%;background:radial-gradient(circle,rgba(140,160,164,.08) 0 34%,transparent 35%),repeating-conic-gradient(from 0deg,rgba(202,218,221,.42) 0deg 1deg,transparent 1deg 15deg)}
+.compass:before{content:"";position:absolute;inset:14px;border:1px solid rgba(188,207,211,.17);border-radius:50%}.compass:after{content:"";position:absolute;left:50%;top:50%;width:1px;height:80px;background:linear-gradient(180deg,var(--red) 0 50%,#a5b2b5 50% 100%);transform:translate(-50%,-50%)}
+.compass-center{position:absolute;z-index:2;left:50%;top:50%;width:8px;height:8px;background:#e7ecec;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #d9e3e522}
+.compass-letter{position:absolute;font:7px var(--mono);color:#c4d0d2}.compass-letter.n{top:5px;left:50%;transform:translateX(-50%);color:var(--red)}.compass-letter.e{right:7px;top:50%;transform:translateY(-50%)}.compass-letter.s{bottom:5px;left:50%;transform:translateX(-50%)}.compass-letter.w{left:7px;top:50%;transform:translateY(-50%)}
+.compass-data{display:grid;gap:12px;flex:1}.compass-data .value{font:15px var(--mono);color:#e8eeee;margin-top:4px}.compass-data .value small{font-size:8px;color:var(--muted)}
+.event-panel{flex:1;min-height:96px}.event-list{padding:4px 12px;display:flex;flex-direction:column}.event{display:grid;grid-template-columns:8px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2)}.event:last-child{border-bottom:0}
+.event-dot{width:6px;height:6px;border-radius:50%;background:#849196;margin-top:4px}.event-dot.warn{background:var(--amber)}.event-dot.alert{background:var(--red)}.event-dot.good{background:var(--green)}
+.event-text{font-size:8px;color:#d7e0e1;line-height:1.35}.event-text small{display:block;font:7px var(--mono);color:var(--dim);margin-top:3px}
+.sensor-dock{pointer-events:auto;position:absolute;left:380px;right:337px;bottom:17px;min-height:128px;background:rgba(9,14,16,.92);border:1px solid var(--line);border-radius:6px;backdrop-filter:blur(20px);box-shadow:0 18px 50px rgba(0,0,0,.38);overflow:hidden}
+.sensor-head{height:35px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2)}.sensor-head-left{display:flex;align-items:center;gap:10px}
+.sensor-grid{display:grid;grid-template-columns:repeat(6,1fr)}.sensor{padding:11px 12px 10px;border-right:1px solid var(--line2);min-width:0}.sensor:last-child{border-right:0}
+.sensor-name{font:7px var(--mono);letter-spacing:.1em;color:#a2b0b4}.sensor-value{font:16px var(--mono);color:#eef2f1;letter-spacing:-.5px;margin-top:8px;white-space:nowrap}.sensor-value small{font:7px var(--mono);color:#98a7aa;letter-spacing:0}
+.sensor-note{font:6px var(--mono);color:var(--dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-pin{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#142a31;border:1px solid #8bd6de;color:#e8ffff;box-shadow:0 0 0 5px rgba(130,203,214,.2),0 0 18px rgba(130,203,214,.55);font:12px var(--mono)}
+.person-pin{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#4a2326;border:1px solid #ef8587;color:#fff;font:7px var(--mono);box-shadow:0 0 0 4px rgba(232,117,120,.19)}
+.leaflet-tooltip{background:#0b1317!important;color:#f2f5f5!important;border:1px solid #62747a!important;box-shadow:0 5px 20px #0008!important;font:8px var(--mono)!important;border-radius:3px!important;padding:6px 8px!important}.leaflet-tooltip:before{border-top-color:#62747a!important}
+.controlbar{pointer-events:auto;position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:5px;background:rgba(8,13,15,.86);border:1px solid var(--line);padding:5px;border-radius:4px;backdrop-filter:blur(12px)}
+.control{height:28px;border:1px solid transparent;background:transparent;color:#c2cbcd;padding:0 11px;font:8px var(--mono);letter-spacing:.05em;border-radius:3px;cursor:pointer}.control:hover{background:rgba(255,255,255,.07)}.control.primary{background:var(--amber);color:#17120b;font-weight:500}.control:disabled{opacity:.38;cursor:not-allowed}
+.statusbar{pointer-events:auto;position:absolute;right:18px;bottom:155px;font:7px var(--mono);letter-spacing:.08em;color:#b5c1c3;text-shadow:0 1px 5px #000;padding:5px 7px;background:rgba(5,9,11,.58);border:1px solid rgba(255,255,255,.12);border-radius:3px}
+@media(max-width:1150px){.left-stack{width:270px}.right-stack{width:270px}.sensor-dock{left:350px;right:300px}.sensor{padding:10px 8px}.sensor-value{font-size:14px}.top-status{gap:10px}}
+@media(max-width:900px){.topbar{padding:0 12px}.top-status{gap:9px}.left-stack{width:250px;left:63px}.right-stack{width:250px;right:10px}.sensor-dock{left:325px;right:270px}.sensor-grid{grid-template-columns:repeat(3,1fr)}.sensor-dock{min-height:175px}.sensor:nth-child(3){border-right:0}.sensor:nth-child(-n+3){border-bottom:1px solid var(--line2)}.sensor:nth-child(4){border-right:1px solid var(--line2)}.statusbar{bottom:202px}}
+@media(max-width:680px){html,body{overflow:auto}.app{height:auto;min-height:100vh;overflow:visible}.nav{position:fixed;right:0;bottom:0;top:auto;width:100%;height:53px;flex-direction:row;justify-content:space-around;padding:4px 8px;border-right:0;border-top:1px solid var(--line)}.brand-symbol,.nav-spacer,.nav-caption{display:none}.nav-btn{width:36px;height:36px}.topbar{position:fixed;left:0;right:0;top:0;height:59px;z-index:800}.brandline{min-width:0}.mission-head,.brand-divider{display:none}.top-status{margin-left:auto}.top-unit:nth-child(2){display:none}.top-actions{display:none}.map-vignette{position:fixed;background:linear-gradient(90deg,rgba(4,7,9,.45),rgba(4,7,9,.16),rgba(4,7,9,.48)),linear-gradient(180deg,rgba(3,5,6,.58),transparent 45%,rgba(3,5,6,.8))}.left-stack,.right-stack,.sensor-dock{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;transform:none}.left-stack{padding-top:72px;margin:0 10px 10px 62px}.right-stack{margin:0 10px 10px 62px}.sensor-dock{margin:0 10px 70px 62px}.panel{background:rgba(10,15,18,.93)}.controlbar{position:fixed;z-index:810;top:65px;left:auto;right:10px;transform:none}.map-label{top:123px;right:10px}.event-panel{min-height:130px}.sensor-grid{grid-template-columns:repeat(2,1fr)}.sensor{border-bottom:1px solid var(--line2)}.sensor:nth-child(2n){border-right:0}.sensor:nth-child(3){border-right:1px solid var(--line2)}.sensor:nth-child(n+5){border-bottom:0}.statusbar{display:none}}
 </style>
 </head>
 <body>
+<div id="map" aria-label="Satellite map of VIT Chennai"></div><div class="map-vignette"></div>
 <div class="app">
-<aside class="rail" aria-label="Console navigation">
- <div class="brandmark">rQ</div>
- <button class="rail-btn active" aria-label="Mission overview" title="Mission overview"><svg viewBox="0 0 24 24"><path d="M3 12h7V4H3zM14 4h7v5h-7zM14 12h7v8h-7zM3 16h7v4H3z"/></svg></button>
- <button class="rail-btn" aria-label="Map view" title="Map view"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button>
- <button class="rail-btn" aria-label="Telemetry" title="Telemetry"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-8 5 16 3-8h4"/></svg></button>
- <button class="rail-btn" aria-label="Mission log" title="Mission log"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></button>
- <div class="rail-spacer"></div><div class="rail-state">DEMO CONSOLE</div>
- <button class="rail-btn" aria-label="System status" title="System status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.7-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.9l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.7l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.9-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.7 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.9l.1.2v3.4z" transform="translate(-2 -2) scale(1.15)"/></svg></button>
-</aside>
-<main class="workspace">
+ <nav class="nav" aria-label="Main navigation">
+  <div class="brand-symbol">rQ</div>
+  <button class="nav-btn active" aria-label="Map"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button>
+  <button class="nav-btn" aria-label="Aircraft"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5 5l14 14M19 5 5 19"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="nav-btn" aria-label="Missions"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg></button>
+  <button class="nav-btn" aria-label="Sensors"><svg viewBox="0 0 24 24"><path d="M4 9a11 11 0 0 1 16 0M7 12a7 7 0 0 1 10 0m-7 3a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r="1"/></svg></button>
+  <button class="nav-btn" aria-label="Logs"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></button>
+  <div class="nav-spacer"></div><div class="nav-caption">RESCUE OPERATIONS</div>
+  <button class="nav-btn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .2 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.7-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.9l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.7l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.9-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.7 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.9l.1.2v3.4z" transform="translate(-2 -2) scale(1.15)"/></svg></button>
+ </nav>
  <header class="topbar">
-  <div class="identity"><div class="wordmark">res<span>Q</span> crew</div><div class="identity-divider"></div><div class="identity-copy">SEARCH &amp; RESCUE<br>MISSION CONTROL</div></div>
-  <div class="top-meta"><div class="demo-chip"><i></i>SIMULATION ENVIRONMENT</div><span>VIT CHENNAI · TEST ZONE</span><span class="clock" id="clock">--:--:-- IST</span></div>
+  <div class="brandline"><div class="wordmark">res<span>Q</span> crew</div><div class="brand-divider"></div><div class="mission-head"><span class="micro">MISSION</span><span class="mission-value">VITC · SEARCH &amp; RESCUE</span></div></div>
+  <div class="top-status">
+   <div class="top-unit"><span class="indicator off" id="systemIndicator"></span><div><div class="micro">AIRCRAFT</div><strong id="aircraftTop">GROUNDED</strong></div></div>
+   <div class="top-unit"><div><div class="micro">FLIGHT CONTROLLER</div><strong>PIXHAWK · ARDUPILOT</strong></div></div>
+   <div class="top-unit"><div><div class="micro">COMPANION</div><strong>RASPBERRY PI 4</strong></div></div>
+   <div class="top-unit"><div><div class="micro">INTERFACE NODE</div><strong>SHRIKEFI · ESP32-S3</strong></div></div>
+   <div class="top-actions">
+    <button class="icon-btn" id="centerMap" title="Center map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+    <button class="icon-btn" id="openGoogle" title="Open Google Maps"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></button>
+   </div>
+  </div>
  </header>
- <section class="header-line">
-  <div class="page-title"><div class="kicker">MISSION CONTROL / SEARCH OPERATIONS</div><h1>Rescue mission <span>· VIT Chennai</span></h1></div>
-  <div class="mission-meta">
-   <div class="meta-block"><span class="meta-label">MISSION ID</span><span class="meta-value">VITC–SAR–026</span></div>
-   <div class="meta-block"><span class="meta-label">MISSION STATE</span><span class="meta-value status-live" id="missionState">STANDBY / GROUNDED</span></div>
-   <div class="meta-block"><span class="meta-label">ACTIVE PHASE</span><span class="meta-value" id="phaseName">01 / DEPLOYMENT</span></div>
+ <div class="map-label">SATELLITE IMAGERY · ESRI <a href="https://www.google.com/maps/@12.84303,80.15643,18z/data=!3m1!1e3" target="_blank" rel="noopener">GOOGLE MAPS ↗</a></div>
+ <div class="controlbar"><button class="control primary" id="startMission">START MISSION</button><button class="control" id="resetMission" disabled>RESET</button></div>
+ <section class="left-stack">
+  <section class="panel selected">
+   <div class="panel-head"><span class="panel-title">SELECTED AIRCRAFT</span><span class="tag" id="aircraftTag">STANDBY</span></div>
+   <div class="selected-main">
+    <div class="drone-graphic"><svg viewBox="0 0 120 90"><path d="M60 39 31 26 13 18M60 39 89 26l18-8M60 39 31 55 13 65M60 39l29 16 18 10"/><path d="M48 35 60 28l12 7 4 18-16 10-16-10z"/><path d="M13 18q-7-5-9 1t9 6m98-7q7-5 9 1t-9 6M13 65q-7-5-9 1t9 6m98-7q7-5 9 1t-9 6"/><circle cx="13" cy="20" r="8"/><circle cx="107" cy="20" r="8"/><circle cx="13" cy="67" r="8"/><circle cx="107" cy="67" r="8"/><path d="M54 40h12m-6-6v12"/></svg></div>
+    <div><div class="drone-id">S500 / RESCUE UAV</div><div class="drone-model">PIXHAWK FLIGHT STACK</div><div class="drone-specs"><div class="spec-row"><span>ARM STATE</span><b id="armState">DISARMED</b></div><div class="spec-row"><span>BATTERY</span><b id="batterySmall">97%</b></div><div class="spec-row"><span>LINK</span><b id="flightLink">NOT CONNECTED</b></div></div></div>
+   </div>
+  </section>
+  <section class="panel device-panel">
+   <div class="panel-head"><span class="panel-title">ONBOARD SYSTEMS</span><span class="panel-sub">HARDWARE STACK</span></div>
+   <div class="device-list">
+    <div class="device"><div class="device-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM2 8h2m-2 4h2m-2 4h2m16-8h2m-2 4h2m-2 4h2M8 2v2m4-2v2m4-2v2m-8 16v2m4-2v2m4-2v2"/></svg></div><div><div class="device-name">Raspberry Pi 4</div><div class="device-detail">COMPANION COMPUTE · 4 GB</div></div><span class="device-state pending">DATA LINK PENDING</span></div>
+    <div class="device"><div class="device-icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg></div><div><div class="device-name">Vicharak ShrikeFi</div><div class="device-detail">ESP32-S3 + FPGA INTERFACE</div></div><span class="device-state pending">BRIDGE PENDING</span></div>
+    <div class="device"><div class="device-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5 5l14 14M19 5 5 19"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="device-name">Pixhawk</div><div class="device-detail">ARDUPILOT AUTOPILOT</div></div><span class="device-state pending">MAVLINK PENDING</span></div>
+   </div>
+  </section>
+  <section class="panel event-panel"><div class="panel-head"><span class="panel-title">OPERATIONS LOG</span><span class="panel-sub" id="logState">SYSTEM READY</span></div><div class="event-list" id="eventList"><div class="event"><i class="event-dot good"></i><div class="event-text">Flight platform initialized · aircraft on ground<small>SYSTEM STATUS · STANDBY</small></div></div></div></section>
+ </section>
+ <section class="right-stack">
+  <section class="panel flight-panel">
+   <div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub" id="flightMode">STABILIZE</span></div>
+   <div class="flight-main"><div class="flight-grid">
+    <div class="readout"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="readout-foot">RELATIVE ALTITUDE</div></div>
+    <div class="readout"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="readout-foot">HORIZONTAL SPEED</div></div>
+    <div class="readout"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div>
+    <div class="readout"><div class="micro">GNSS STATUS</div><strong style="font-size:13px" id="gps">NO FIX</strong><div class="readout-foot" id="satellites">SATELLITES —</div></div>
+   </div></div>
+  </section>
+  <section class="panel compass-panel">
+   <div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">MAGNETIC REFERENCE</span></div>
+   <div class="compass-content"><div class="compass"><span class="compass-letter n">N</span><span class="compass-letter e">E</span><span class="compass-letter s">S</span><span class="compass-letter w">W</span><i class="compass-center"></i></div><div class="compass-data"><div><div class="micro">HEADING</div><div class="value" id="heading">000<small>°</small></div></div><div><div class="micro">VERTICAL SPEED</div><div class="value" id="verticalSpeed">0.0<small> m/s</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="value" id="homeDistance">0<small> m</small></div></div></div></div>
+  </section>
+  <section class="panel findings">
+   <div class="panel-head"><span class="panel-title">PERSON LOCATION REGISTER</span><span class="tag" id="findingTag">STANDBY</span></div>
+   <div class="findings-main"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 09</small></strong><div class="people-caption">LOCATIONS MARKED</div></div><div class="people-caption" style="text-align:right">SEARCH<br>SECTOR A</div></div><div class="finding-rows"><div class="finding-row"><span>GROUP CLUSTER</span><span id="groupState">NOT MARKED</span></div><div class="finding-row"><span>SCATTERED LOCATIONS</span><span id="scatterState">NOT MARKED</span></div><div class="finding-row"><span>COORDINATE TAGS</span><span id="coordState">INACTIVE</span></div></div></div>
+  </section>
+  <section class="panel" style="flex:1;min-height:90px">
+   <div class="panel-head"><span class="panel-title">LINK STATUS</span><span class="panel-sub">ONBOARD NETWORK</span></div>
+   <div class="device-list"><div class="device"><div class="device-icon"><svg viewBox="0 0 24 24"><path d="M4 9a11 11 0 0 1 16 0M7 12a7 7 0 0 1 10 0m-7 3a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r="1"/></svg></div><div><div class="device-name">LoRa telemetry</div><div class="device-detail">RADIO LINK</div></div><span class="device-state pending" id="loraState">PENDING</span></div><div class="device"><div class="device-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></div><div><div class="device-name">Payload bus</div><div class="device-detail">SENSOR INTERFACE</div></div><span class="device-state pending">SIMULATED</span></div></div>
+  </section>
+ </section>
+ <section class="sensor-dock">
+  <div class="sensor-head"><div class="sensor-head-left"><span class="panel-title">PAYLOAD TELEMETRY</span><span class="panel-sub">SENSOR CHANNELS</span></div><span class="tag">ILLUSTRATIVE VALUES · NOT LIVE</span></div>
+  <div class="sensor-grid">
+   <div class="sensor"><div class="sensor-name">MQ-135 · AIR RESPONSE</div><div class="sensor-value" id="mq">1,146 <small>ADC</small></div><div class="sensor-note">RAW ANALOG RESPONSE</div></div>
+   <div class="sensor"><div class="sensor-name">DHT22 · TEMPERATURE</div><div class="sensor-value" id="temp">28.6 <small>°C</small></div><div class="sensor-note">AMBIENT TEMPERATURE</div></div>
+   <div class="sensor"><div class="sensor-name">DHT22 · HUMIDITY</div><div class="sensor-value" id="humidity">64.2 <small>%</small></div><div class="sensor-note">RELATIVE HUMIDITY</div></div>
+   <div class="sensor"><div class="sensor-name">HX710B · BRIDGE ADC</div><div class="sensor-value" id="pressure">18,420 <small>CT</small></div><div class="sensor-note">RAW COUNTS · CALIBRATION PENDING</div></div>
+   <div class="sensor"><div class="sensor-name">TFMINI V2 · RANGE</div><div class="sensor-value" id="distance">4.82 <small>m</small></div><div class="sensor-note">LASER DISTANCE</div></div>
+   <div class="sensor"><div class="sensor-name">IR / LoRa · STATUS</div><div class="sensor-value" id="irStatus">CLEAR</div><div class="sensor-note" id="rssi">RADIO RSSI · −78 dBm</div></div>
   </div>
  </section>
- <section class="controlbar">
-  <span class="sequence-label">MISSION SEQUENCE</span>
-  <div class="sequence" id="sequence"></div>
-  <span class="elapsed" id="elapsed">00:00 / 02:00</span>
-  <button class="control primary" id="startBtn">▶ &nbsp;START DEMO</button>
-  <button class="control" id="pauseBtn" disabled>Ⅱ &nbsp;PAUSE</button>
-  <button class="control" id="resetBtn">↺ &nbsp;RESET</button>
-  <button class="control" id="nextBtn">NEXT PHASE ↗</button>
- </section>
- <section class="layout">
-  <section class="map-panel">
-   <div class="panel-head"><div class="panel-heading">GEOSPATIAL SEARCH VIEW <small>SECTOR A / VITC CAMPUS</small></div><div class="map-tools"><span class="map-state">● MAP LAYER ACTIVE</span><span>WGS 84</span></div></div>
-   <div class="map-stage">
-    <div id="map"></div>
-    <div class="map-hud"><div class="hud-box"><div class="hud-label">SEARCH AREA</div><div class="hud-value">VIT CHENNAI / SECTOR A</div></div><div class="hud-box"><div class="hud-label">TRACKING STATUS</div><div class="hud-value" id="trackingState">AIRCRAFT ON GROUND</div></div></div>
-    <div class="map-coord" id="mapCoord">12.84060° N &nbsp; 80.15340° E</div>
-    <div class="map-legend"><div class="legend-item"><i class="legend-dot" style="background:#78c7d8"></i>DRONE</div><div class="legend-item"><i class="legend-dot" style="background:#f06b70"></i>SIMULATED PERSON</div><div class="legend-item"><i class="legend-dot" style="background:#eea94f"></i>SEARCH BOUNDARY</div></div>
-    <div class="map-scale">ILLUSTRATIVE COORDINATES · DEMO MAP</div>
-   </div>
-   <div class="map-bottom">
-    <div class="map-stat"><span>OPERATIONAL ZONE</span><strong>VIT CHENNAI · ILLUSTRATIVE SEARCH AREA</strong></div>
-    <div class="map-stat"><span>PERSONS LOCATED</span><strong id="mapPeople" style="color:var(--red)">00 / 09</strong></div>
-    <div class="map-stat"><span>SECTOR PROGRESS</span><strong id="coverage">00%</strong></div>
-   </div>
-  </section>
-  <aside class="side-stack">
-   <section class="side-panel">
-    <div class="panel-head"><div class="panel-heading">AIRCRAFT TELEMETRY</div><div class="state-pill" id="aircraftState">GROUNDED</div></div>
-    <div class="aircraft-main">
-     <div class="aircraft-status"><div class="aircraft-name">RESCUE UAV / 01</div><div class="cell-label">ARDUPILOT · SIMULATED</div></div>
-     <div class="aircraft-visual"><div class="crosshair"><svg viewBox="0 0 48 48"><path d="M24 5v11m0 16v11M5 24h11m16 0h11M16 16l16 16m0-16L16 32"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="17" stroke-dasharray="2 4"/></svg></div><div class="aircraft-caption">UAV TRACK / DEMO</div></div>
-     <div class="aircraft-state"><span id="aircraftMode">MODE: STANDBY</span><span id="flightState">NO FLIGHT</span></div>
-    </div>
-    <div class="flight-grid">
-     <div class="flight-cell"><div class="cell-label">ALTITUDE</div><div class="cell-value" id="altitude">0.0 <em>m</em></div><div class="cell-sub">ABOVE TAKEOFF POINT</div></div>
-     <div class="flight-cell"><div class="cell-label">GROUND SPEED</div><div class="cell-value" id="speed">0.0 <em>m/s</em></div><div class="cell-sub">HORIZONTAL VELOCITY</div></div>
-     <div class="flight-cell"><div class="cell-label">BATTERY</div><div class="cell-value" id="battery">98 <em>%</em></div><div class="battery-line"><i id="batteryBar"></i></div></div>
-     <div class="flight-cell"><div class="cell-label">GPS FIX</div><div class="cell-value" style="font-size:14px" id="gps">NO FIX</div><div class="cell-sub">DEMO COORDINATE FEED</div></div>
-    </div>
-   </section>
-   <section class="side-panel people-panel">
-    <div class="panel-head" style="padding:0 0 12px;height:auto;border:0"><div class="panel-heading">SEARCH FINDINGS</div><div class="people-label">SIMULATED</div></div>
-    <div class="people-top"><div><div class="people-number" id="peopleCount">00 <small>/ 09</small></div><div class="people-caption">PERSONS LOCATED</div></div><div class="people-caption" style="text-align:right">DETECTION<br>REGISTER</div></div>
-    <div class="detection-list">
-     <div class="detection-row"><span>GROUP CLUSTER</span><span id="groupCount">PENDING</span></div>
-     <div class="detection-row"><span>SCATTERED LOCATIONS</span><span id="scatteredCount">PENDING</span></div>
-     <div class="detection-row"><span>LOCATION TAGS</span><span id="locationStatus">INACTIVE</span></div>
-    </div>
-   </section>
-  </aside>
- </section>
- <section class="lower-grid">
-  <section class="lower-panel">
-   <div class="lower-head"><div class="lower-title">PAYLOAD / ENVIRONMENTAL TELEMETRY</div><div class="lower-note">SIMULATED SENSOR VALUES</div></div>
-   <div class="sensor-grid">
-    <div class="sensor-cell"><div class="sensor-head"><span>MQ-135</span><span>01 / AIR</span></div><div class="sensor-val" id="mq">034 <span class="sensor-unit">INDEX</span></div><div class="sensor-foot"><span class="ok">●</span> AIR-QUALITY RESPONSE</div></div>
-    <div class="sensor-cell"><div class="sensor-head"><span>DHT22</span><span>02 / TEMP</span></div><div class="sensor-val" id="temp">29.4 <span class="sensor-unit">°C</span></div><div class="sensor-foot">AMBIENT TEMPERATURE</div></div>
-    <div class="sensor-cell"><div class="sensor-head"><span>DHT22</span><span>03 / RH</span></div><div class="sensor-val" id="humidity">62 <span class="sensor-unit">%</span></div><div class="sensor-foot">RELATIVE HUMIDITY</div></div>
-    <div class="sensor-cell"><div class="sensor-head"><span>HX710B</span><span>04 / PRESS</span></div><div class="sensor-val" id="pressure">1008.4 <span class="sensor-unit">hPa*</span></div><div class="sensor-foot">INTERFACE + TRANSDUCER REQUIRED</div></div>
-    <div class="sensor-cell"><div class="sensor-head"><span>TFMINI V2.0</span><span>05 / RANGE</span></div><div class="sensor-val" id="distance">4.6 <span class="sensor-unit">m</span></div><div class="sensor-foot">ILLUSTRATIVE RANGE VALUE</div></div>
-    <div class="sensor-cell"><div class="sensor-head"><span>IR / LoRa</span><span>06 / LINK</span></div><div class="sensor-val" id="link">READY</div><div class="sensor-foot">PROXIMITY / LINK STATE</div></div>
-   </div>
-  </section>
-  <section class="lower-panel">
-   <div class="lower-head"><div class="lower-title">MISSION EVENT STREAM</div><div class="lower-note" id="eventCounter">01 / 05</div></div>
-   <div class="activity-list" id="activityList">
-    <div class="activity-row"><span class="activity-time">00:00</span><i class="activity-marker"></i><div class="activity-copy">Mission console initialized<small>SYSTEM / AIRCRAFT GROUNDED</small></div></div>
-   </div>
-  </section>
- </section>
- <footer class="footer"><div class="footer-brand">res<span>Q</span> crew</div><div>SEARCH &amp; RESCUE CONCEPT DEMONSTRATION</div><div>SIMULATION · NOT CONNECTED TO FLIGHT CONTROLLER</div></footer>
-</main>
+ <div class="statusbar">TELEMETRY PREVIEW · VALUES ARE ILLUSTRATIVE UNTIL HARDWARE LINKS ARE ACTIVE</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
- const $ = id => document.getElementById(id);
- const stages = [
-  {name:"DEPLOYMENT",title:"Deployment & takeoff",detail:"Aircraft clears the takeoff point and enters the illustrative search route."},
-  {name:"GROUP LOCALIZATION",title:"Group survivor localization",detail:"Five simulated locations plotted as a close-proximity group."},
-  {name:"SCATTERED SURVIVORS",title:"Scattered survivors located",detail:"Four additional simulated locations plotted across the sector."},
-  {name:"ENVIRONMENTAL ASSESSMENT",title:"Environmental assessment",detail:"Demonstration air-quality, temperature and humidity values reviewed."},
-  {name:"RETURN & DEBRIEF",title:"Return to ground",detail:"Illustrative return path, descent and mission record consolidation."}
+ "use strict";
+ const $=id=>document.getElementById(id),home=[12.84303,80.15643];
+ const course=[[12.84303,80.15643],[12.84326,80.15670],[12.84354,80.15698],[12.84381,80.15720],[12.84412,80.15706],[12.84432,80.15668],[12.84409,80.15621],[12.84373,80.15591],[12.84334,80.15580],[12.84303,80.15643]];
+ const persons=[[12.84378,80.15605],[12.84382,80.15611],[12.84387,80.15616],[12.84373,80.15614],[12.84391,80.15603],[12.84258,80.15702],[12.84446,80.15663],[12.84277,80.15582],[12.84422,80.15749]];
+ const map=L.map("map",{zoomControl:true,scrollWheelZoom:true,preferCanvas:true}).setView(home,18);
+ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community"}).addTo(map);
+ L.polygon([[12.84468,80.15545],[12.84481,80.15763],[12.84189,80.15781],[12.84162,80.15537]],{color:"#e9a452",weight:1,dashArray:"6 7",fillColor:"#e9a452",fillOpacity:.035}).addTo(map);
+ const track=L.polyline([],{color:"#83d0da",weight:2.5,opacity:.88,dashArray:"5 8"}).addTo(map);
+ const aircraftIcon=L.divIcon({className:"",html:'<div class="map-pin">✣</div>',iconSize:[26,26],iconAnchor:[13,13]});
+ const aircraft=L.marker(home,{icon:aircraftIcon,zIndexOffset:1500}).addTo(map).bindTooltip("RESCUE UAV · POSITION PREVIEW");
+ let personMarkers=[],elapsed=0,interval=null,lastPeople=-1;
+ const events=[
+  {at:0,text:"Flight platform initialized · aircraft on ground",kind:"good",meta:"PIXHAWK / ARDUPILOT"},
+  {at:18,text:"Search route entered · aircraft position updated",kind:"good",meta:"AIRCRAFT NAVIGATION"},
+  {at:39,text:"Group of five locations plotted",kind:"warn",meta:"PERSON LOCATION REGISTER"},
+  {at:68,text:"Four scattered locations plotted",kind:"warn",meta:"PERSON LOCATION REGISTER"},
+  {at:88,text:"Environmental channels refreshed",kind:"good",meta:"PAYLOAD TELEMETRY"},
+  {at:103,text:"Return-to-home path initiated",kind:"good",meta:"AIRCRAFT NAVIGATION"},
+  {at:120,text:"Aircraft returned to ground · operation complete",kind:"good",meta:"SYSTEM STATUS"}
  ];
- const center=[12.84060,80.15340];
- const routePoints=[
-  [12.84060,80.15340],[12.84102,80.15385],[12.84145,80.15445],[12.84191,80.15505],
-  [12.84243,80.15535],[12.84291,80.15485],[12.84313,80.15416],[12.84274,80.15342],
-  [12.84211,80.15281],[12.84137,80.15255],[12.84060,80.15340]
- ];
- const survivors=[
-  [12.84218,80.15302],[12.84224,80.15311],[12.84231,80.15319],[12.84212,80.15315],[12.84235,80.15302],
-  [12.84120,80.15507],[12.84308,80.15412],[12.84102,80.15206],[12.84294,80.15246]
- ];
- let elapsed=0,running=false,timer=null,droneMarker=null,personMarkers=[],routeLine=null;
- if(!window.L){$("trackingState").textContent="MAP LIBRARY UNAVAILABLE";return}
- const map=L.map("map",{zoomControl:true,scrollWheelZoom:true}).setView(center,17);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
-  subdomains:"abcd",maxZoom:20,attribution:"&copy; OpenStreetMap &copy; CARTO"
- }).addTo(map);
- L.polygon([[12.8437,80.15175],[12.8438,80.15585],[12.8400,80.1560],[12.8398,80.1517]],{
-  color:"#eea94f",weight:1,dashArray:"5 7",fillColor:"#eea94f",fillOpacity:.045
- }).addTo(map);
- routeLine=L.polyline([],{color:"#78c7d8",weight:2.5,opacity:.85,dashArray:"5 8"}).addTo(map);
- const droneIcon=L.divIcon({className:"",html:'<div class="marker-drone">+</div>',iconSize:[27,27],iconAnchor:[13,13]});
- droneMarker=L.marker(center,{icon:droneIcon,zIndexOffset:1000}).addTo(map).bindTooltip("DEMO UAV POSITION");
- function personIcon(n){return L.divIcon({className:"",html:'<div class="marker-person">'+String(n).padStart(2,"0")+'</div>',iconSize:[23,23],iconAnchor:[11,11]})}
- function formatTime(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
- function stageAt(sec){return Math.min(4,Math.floor(sec/24))}
- function posAt(sec){const n=Math.min(routePoints.length-1,Math.floor(sec/12));return routePoints[n]}
- function updatePeople(count){
+ function timeEvents(t){
+  const visible=events.filter(e=>e.at<=t).slice(-4).reverse();
+  $("eventList").innerHTML=visible.map(e=>'<div class="event"><i class="event-dot '+e.kind+'"></i><div class="event-text">'+e.text+'<small>'+e.meta+'</small></div></div>').join("");
+  $("logState").textContent=t>=120?"OPERATION COMPLETE":t>0?"SYSTEM ACTIVE":"SYSTEM READY";
+ }
+ function addPersonMarkers(count){
   personMarkers.forEach(m=>map.removeLayer(m));personMarkers=[];
   for(let i=0;i<count;i++){
-   const p=survivors[i],marker=L.marker(p,{icon:personIcon(i+1),zIndexOffset:500}).addTo(map);
-   marker.bindPopup('<strong>SIMULATED PERSON '+String(i+1).padStart(2,"0")+'</strong><br><span style="font-family:monospace;font-size:11px">'+p[0].toFixed(5)+', '+p[1].toFixed(5)+'</span><br><small>Illustrative demo coordinate</small>');
+   const p=persons[i],icon=L.divIcon({className:"",html:'<div class="person-pin">'+String(i+1).padStart(2,"0")+'</div>',iconSize:[22,22],iconAnchor:[11,11]});
+   const marker=L.marker(p,{icon,zIndexOffset:900}).addTo(map);
+   marker.bindPopup('<b>PERSON LOCATION '+String(i+1).padStart(2,"0")+'</b><br>'+p[0].toFixed(5)+'° N, '+p[1].toFixed(5)+'° E<br><small>Illustrative coordinate</small>');
    personMarkers.push(marker);
   }
  }
- function renderSequence(){
-  $("sequence").innerHTML=stages.map((s,i)=>'<button type="button" class="seq-step" data-phase="'+i+'" aria-label="Go to '+s.name+'"></button>').join("");
-  document.querySelectorAll("[data-phase]").forEach(el=>el.addEventListener("click",()=>{
-   stop();elapsed=Number(el.dataset.phase)*24;render();
-  }));
- }
- const eventText=[
-  ["SYSTEM","Mission console initialized · aircraft grounded"],
-  ["FLIGHT","Illustrative takeoff sequence started"],
-  ["DETECTION","Five simulated people plotted in group cluster"],
-  ["DETECTION","Four additional scattered locations plotted"],
-  ["PAYLOAD","Environmental assessment values updated"],
-  ["FLIGHT","Return-to-ground sequence initiated"],
-  ["SYSTEM","Demo completed · aircraft returned to ground"]
- ];
- function renderEvents(phase,finished){
-  const timeline=[
-   {at:0,event:eventText[0]},{at:5,event:eventText[1]},{at:24,event:eventText[2]},
-   {at:48,event:eventText[3]},{at:72,event:eventText[4]},{at:96,event:eventText[5]}
-  ];
-  if(finished)timeline.push({at:120,event:eventText[6]});
-  const visible=timeline.filter(item=>item.at<=elapsed).slice(-5).reverse();
-  $("activityList").innerHTML=visible.map(item=>{
-   const e=item.event;
-   return '<div class="activity-row"><span class="activity-time">'+formatTime(item.at)+'</span><i class="activity-marker"></i><div class="activity-copy">'+e[1]+'<small>'+e[0]+' / DEMO EVENT</small></div></div>';
-  }).join("");
-  $("eventCounter").textContent=String(Math.min(6,timeline.filter(item=>item.at<=elapsed).length)).padStart(2,"0")+" / 06";
- }
- function render(){
-  const phase=stageAt(elapsed),t=elapsed,pos=posAt(t),inFlight=t>=5&&t<120,returning=t>=96&&t<120,found=phase>=2?9:phase>=1?5:0;
-  const altitude=returning?8*(120-t)/24:(inFlight?Math.min(8,(t-5)*.18):0);
-  const speed=inFlight?(returning?1.1:2.5+Math.sin(t/6)*.35):0;
-  const battery=Math.max(74,98-Math.floor(t/10));
-  $("elapsed").textContent=formatTime(t)+" / 02:00";
-  $("missionState").textContent=t>=120?"MISSION COMPLETE":returning?"RETURNING TO BASE":inFlight?"SEARCH IN PROGRESS":"STANDBY / GROUNDED";
-  $("phaseName").textContent="0"+(phase+1)+" / "+stages[phase].name;
-  $("trackingState").textContent=inFlight?(returning?"RETURNING TO BASE":"AIRCRAFT AIRBORNE"):"AIRCRAFT ON GROUND";
-  $("aircraftState").textContent=inFlight?(returning?"RETURNING":"AIRBORNE"):"GROUNDED";
-  $("aircraftMode").textContent="MODE: "+(inFlight?(returning?"RTL DEMO":"AUTO DEMO"):"STANDBY");
-  $("flightState").textContent=inFlight?"FLIGHT SIMULATED":"NO FLIGHT";
-  $("altitude").innerHTML=altitude.toFixed(1)+' <em>m</em>';
-  $("speed").innerHTML=speed.toFixed(1)+' <em>m/s</em>';
-  $("battery").innerHTML=battery+' <em>%</em>';
+ function render(t){
+  const airborne=t>=8&&t<120,returning=t>=103&&t<120,peopleCount=t>=68?9:t>=39?5:0;
+  const pIndex=Math.min(course.length-1,Math.floor(t/12)),point=course[pIndex];
+  const altitude=returning?7.2*(120-t)/17:(airborne?Math.min(7.2,(t-8)*.15):0),speed=airborne?(returning?1.1:2.25+Math.sin(t/7)*.3):0,battery=Math.max(91,97-Math.floor(t/20));
+  $("aircraftTop").textContent=airborne?(returning?"RETURNING":"AIRBORNE"):"GROUNDED";
+  $("systemIndicator").classList.toggle("off",!airborne);
+  $("aircraftTag").textContent=airborne?"IN FLIGHT":"STANDBY";
+  $("armState").textContent=airborne?"ARMED · PROFILE":"DISARMED";
+  $("batterySmall").textContent=battery+"%";
+  $("flightLink").textContent=airborne?"PREVIEW LINK":"NOT CONNECTED";
+  $("flightMode").textContent=airborne?(returning?"RTL":"AUTO"):"STABILIZE";
+  $("altitude").innerHTML=altitude.toFixed(1)+' <small>m</small>';
+  $("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
+  $("battery").innerHTML=battery+' <small>%</small>';
   $("batteryBar").style.width=battery+"%";
-  $("gps").textContent=inFlight?"3D DEMO":"NO FIX";
-  $("mapCoord").textContent=pos[0].toFixed(5)+"° N   "+pos[1].toFixed(5)+"° E";
-  $("mapPeople").textContent=String(found).padStart(2,"0")+" / 09";
-  $("coverage").textContent=String(Math.round(t/120*100)).padStart(2,"0")+"%";
-  $("peopleCount").innerHTML=String(found).padStart(2,"0")+' <small>/ 09</small>';
-  $("groupCount").textContent=phase>=1?"05 LOCATED":"PENDING";
-  $("scatteredCount").textContent=phase>=2?"04 LOCATED":"PENDING";
-  $("locationStatus").textContent=found?"ACTIVE":"INACTIVE";
-  $("mq").innerHTML=String(Math.round(34+Math.sin(t/8)*4)).padStart(3,"0")+' <span class="sensor-unit">INDEX</span>';
-  $("temp").innerHTML=(29.4+Math.sin(t/17)*.8).toFixed(1)+' <span class="sensor-unit">°C</span>';
-  $("humidity").innerHTML=Math.round(62+Math.sin(t/13)*2)+' <span class="sensor-unit">%</span>';
-  $("pressure").innerHTML=(1008.4+Math.sin(t/19)*.6).toFixed(1)+' <span class="sensor-unit">hPa*</span>';
-  $("distance").innerHTML=(4.6+Math.sin(t/6)*.3).toFixed(1)+' <span class="sensor-unit">m</span>';
-  $("link").textContent=t>0?"LINK OK":"READY";
-  droneMarker.setLatLng(pos);
-  routeLine.setLatLngs(routePoints.slice(0,Math.max(1,Math.floor(t/12)+1)));
-  updatePeople(found);
-  document.querySelectorAll(".seq-step").forEach((el,i)=>{el.classList.toggle("done",i<phase);el.classList.toggle("current",i===phase)});
-  renderEvents(phase,t>=120);
+  $("gps").textContent=airborne?"3D FIX*":"NO FIX";
+  $("satellites").textContent=airborne?"12 SAT · HDOP 1.1*":"SATELLITES —";
+  $("heading").innerHTML=String(Math.round((t*3.1)%360)).padStart(3,"0")+'<small>°</small>';
+  $("verticalSpeed").innerHTML=(returning?-0.7:airborne?0.2:0).toFixed(1)+'<small> m/s</small>';
+  $("homeDistance").innerHTML=(airborne?Math.round(22+Math.sin(t/11)*7):0)+'<small> m</small>';
+  $("peopleCount").innerHTML=String(peopleCount).padStart(2,"0")+' <small>/ 09</small>';
+  $("groupState").textContent=t>=39?"05 MARKED":"NOT MARKED";
+  $("scatterState").textContent=t>=68?"04 MARKED":"NOT MARKED";
+  $("coordState").textContent=peopleCount?"ACTIVE":"INACTIVE";
+  $("findingTag").textContent=peopleCount?"LOCATIONS ADDED":"STANDBY";
+  $("mq").innerHTML=(1146+Math.round(Math.sin(t/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';
+  $("temp").innerHTML=(28.6+Math.sin(t/17)*.6).toFixed(1)+' <small>°C</small>';
+  $("humidity").innerHTML=(64.2+Math.sin(t/14)*1.1).toFixed(1)+' <small>%</small>';
+  $("pressure").innerHTML=(18420+Math.round(Math.sin(t/8)*52)).toLocaleString("en-IN")+' <small>CT</small>';
+  $("distance").innerHTML=(4.82+Math.sin(t/6)*.24).toFixed(2)+' <small>m</small>';
+  $("irStatus").textContent="CLEAR";
+  $("rssi").textContent="RADIO RSSI · −78 dBm";
+  aircraft.setLatLng(point);track.setLatLngs(course.slice(0,Math.max(1,pIndex+1)));
+  if(peopleCount!==lastPeople){addPersonMarkers(peopleCount);lastPeople=peopleCount}
+  timeEvents(t);
   if(t>=120){
-   $("missionState").textContent="MISSION COMPLETE";
-   $("aircraftState").textContent="GROUNDED";
-   $("aircraftMode").textContent="MODE: STANDBY";
-   $("flightState").textContent="DEMO COMPLETE";
-   $("altitude").innerHTML='0.0 <em>m</em>';
-   $("speed").innerHTML='0.0 <em>m/s</em>';
-   $("gps").textContent="NO FIX";
-   $("trackingState").textContent="AIRCRAFT ON GROUND";
+   $("altitude").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';
+   $("aircraftTop").textContent="GROUNDED";$("aircraftTag").textContent="STANDBY";$("armState").textContent="DISARMED";
+   $("flightMode").textContent="STABILIZE";$("gps").textContent="NO FIX";$("satellites").textContent="SATELLITES —";$("systemIndicator").classList.add("off");
   }
  }
- function stop(){
-  running=false;if(timer){clearInterval(timer);timer=null}
-  $("pauseBtn").textContent="▶  RESUME";
-  $("pauseBtn").disabled=elapsed===0||elapsed>=120;
- }
+ function stop(){if(interval){clearInterval(interval);interval=null}}
  function start(){
-  stop();elapsed=0;render();running=true;
-  $("pauseBtn").disabled=false;$("pauseBtn").textContent="Ⅱ  PAUSE";
-  timer=setInterval(()=>{elapsed=Math.min(120,elapsed+1);render();if(elapsed>=120)stop()},1000);
+  stop();elapsed=0;render(0);$("startMission").disabled=true;$("startMission").textContent="OPERATION ACTIVE";$("resetMission").disabled=false;
+  interval=setInterval(()=>{elapsed=Math.min(120,elapsed+1);render(elapsed);if(elapsed>=120){stop();$("startMission").disabled=false;$("startMission").textContent="START MISSION"}},1000);
  }
- $("startBtn").addEventListener("click",start);
- $("pauseBtn").addEventListener("click",()=>{
-  if(running){stop()}
-  else if(elapsed<120){running=true;$("pauseBtn").textContent="Ⅱ  PAUSE";timer=setInterval(()=>{elapsed=Math.min(120,elapsed+1);render();if(elapsed>=120)stop()},1000)}
- });
- $("resetBtn").addEventListener("click",()=>{stop();elapsed=0;render();$("pauseBtn").disabled=true});
- $("nextBtn").addEventListener("click",()=>{stop();elapsed=Math.min(120,(stageAt(elapsed)+1)*24);render();$("pauseBtn").disabled=elapsed===120});
- $("clock").textContent=new Date().toLocaleTimeString("en-IN",{hour12:false})+" IST";
- setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString("en-IN",{hour12:false})+" IST",1000);
- renderSequence();render();setTimeout(()=>map.invalidateSize(),250);
+ $("startMission").addEventListener("click",start);
+ $("resetMission").addEventListener("click",()=>{stop();elapsed=0;track.setLatLngs([]);aircraft.setLatLng(home);addPersonMarkers(0);lastPeople=0;render(0);$("startMission").disabled=false;$("startMission").textContent="START MISSION";$("resetMission").disabled=true});
+ $("centerMap").addEventListener("click",()=>map.flyTo(home,18,{duration:.7}));
+ $("openGoogle").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84303,80.15643,18z/data=!3m1!1e3","_blank","noopener"));
+ render(0);setTimeout(()=>map.invalidateSize(),350);
 })();
 </script>
 </body>
