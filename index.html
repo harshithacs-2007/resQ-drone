@@ -77,7 +77,9 @@ html,body{background:#e9ece7}
 .aircraft-pin svg{width:25px;height:25px;display:block;stroke:#ffd28c;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .aircraft-pin:after{content:"";position:absolute;inset:-7px;border:1px solid #eab56c80;border-radius:50%;animation:aircraftRing 2.4s ease-out infinite}
 @keyframes aircraftRing{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-.survivor-pin{width:25px;height:25px;border:2px solid #fff;background:#bd3e49;font-size:7px;box-shadow:0 0 0 4px #c83e4930,0 3px 12px #1117}
+.survivor-pin{width:25px;height:25px;border:2px solid #fff;background:#bd3e49;font-size:7px;box-shadow:0 0 0 4px #c83e4930,0 3px 12px #1117;position:relative;isolation:isolate}
+.survivor-pin:after{content:"";position:absolute;inset:-5px;border:1px solid #d94f59;border-radius:50%;animation:individualPulse 2.1s ease-out infinite;pointer-events:none;z-index:-1}
+@keyframes individualPulse{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.7);opacity:0}}
 .survivor-cluster{width:48px;height:48px;font-size:12px;border-width:2px;box-shadow:0 0 0 8px #e75c6530,0 0 28px #e75c6570}
 .maplibregl-popup-content{border-radius:7px!important;border-color:#d7ad6c!important;box-shadow:0 12px 34px #0b151b55!important}
 .maplibregl-ctrl-bottom-right{right:315px!important;bottom:142px!important}
@@ -277,7 +279,7 @@ function tick(){
  $("locationStatus").textContent=n?"COORDINATES LOGGED":"SEARCHING";
  const registerIndices=n>=11?[0,7,8,9,10]:n>=7?[0]:[];
  $("locationList").innerHTML=registerIndices.length?registerIndices.map((targetIndex,rowIndex)=>{
-  const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":"SCATTERED SURVIVOR · "+String(rowIndex).padStart(2,"0");
+  const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":t.name.replace("Running Ground · ","SCATTERED · ").toUpperCase();
   return '<div class="location-item" data-target-index="'+targetIndex+'"><div class="loc-number">'+(targetIndex===0?"07":String(rowIndex).padStart(2,"0"))+'</div><div><div class="loc-name">'+title+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>';
  }).join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
  $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';
