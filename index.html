@@ -200,14 +200,14 @@ function renderLocations(n){
    .setLngLat([group.p[1],group.p[0]])
    .setPopup(new maplibregl.Popup({offset:18,closeButton:true,closeOnClick:false}).setHTML("<strong>GROUP LOCATION · 07 PEOPLE</strong><br>VIT Running Ground<br><span style='color:#a9bbc0'>"+group.p[0].toFixed(5)+"° N · "+group.p[1].toFixed(5)+"° E</span>"))
    .addTo(map);
-  targetMarkers.push(cluster);for(let k=0;k<7;k++)markerByIndex[k]=cluster;
+  targetMarkers.push(cluster);if(!peopleVisible)cluster.getElement().style.display="none";for(let k=0;k<7;k++)markerByIndex[k]=cluster;
  }
  for(let i=7;i<Math.min(n,targets.length);i++){
   const t=targets[i],marker=new maplibregl.Marker({element:makeSurvivorElement(i),anchor:"center"})
    .setLngLat([t.p[1],t.p[0]])
    .setPopup(new maplibregl.Popup({offset:16,closeButton:true,closeOnClick:false}).setHTML(popupHTML(t,i)))
    .addTo(map);
-  targetMarkers.push(marker);markerByIndex[i]=marker;
+  targetMarkers.push(marker);if(!peopleVisible)marker.getElement().style.display="none";markerByIndex[i]=marker;
  }
 }
 function updateRoute(position,segment){
@@ -295,6 +295,7 @@ map.on("load",()=>{
  map.addLayer({id:"resq-plan-line",type:"line",source:"resq-plan",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#b9853e","line-width":2,"line-opacity":0.28,"line-dasharray":[1,3]}});
  map.addLayer({id:"resq-route-glow",type:"line",source:"resq-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e49b43","line-width":8,"line-opacity":0.20,"line-blur":2}});
  map.addLayer({id:"resq-route-line",type:"line",source:"resq-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e49b43","line-width":3,"line-opacity":0.95,"line-dasharray":[2,1.5]}});
+ if(!routeVisible)["resq-plan-line","resq-route-glow","resq-route-line"].forEach(id=>map.setLayoutProperty(id,"visibility","none"));
  aircraftMarker=new maplibregl.Marker({element:makeAircraftElement(),anchor:"center"}).setLngLat([home[1],home[0]]).addTo(map);
  map.setPitch(38);map.setBearing(-12);
  renderLocations(0);
