@@ -89,17 +89,22 @@ html,body{background:#e9ece7}
 @media(max-width:680px){.topbar{height:58px;padding-inline:13px}.left-stack{width:auto;top:auto}.right-stack{width:auto}.sensor-dock{left:auto;right:auto}.map-context{position:fixed;top:94px;z-index:820}.map-key{position:fixed;z-index:820;bottom:12px;left:50%;gap:9px;padding:7px 9px}.maplibregl-ctrl-bottom-right{right:10px!important;bottom:10px!important}.map-caption{top:63px}.map-shade{display:none}}
 
 
-/* Static satellite-image map: image layers only, with independent mission overlays */
-#map{position:fixed;inset:0;z-index:0;overflow:hidden;background:#27352e}
-.map-raster{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
-.map-raster-base{z-index:0;filter:saturate(.86) contrast(1.04) brightness(.88)}
-.map-raster-overlay{z-index:1;opacity:.94;mix-blend-mode:screen}
+/* Cached satellite imagery and label tiles: no map SDK or canvas renderer */
+#map{position:fixed;inset:0;z-index:0;overflow:hidden;background:#182820}
+.map-tile-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.map-tile{position:absolute;display:block;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none}
+.map-satellite-layer{z-index:0}
+.map-satellite-layer .map-tile{filter:saturate(.9) contrast(1.04) brightness(.92)}
+.map-road-layer{z-index:1;opacity:.88}
+.map-place-layer{z-index:2;opacity:.98}
 .map-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
 .planned-route{fill:none;stroke:#ffd18a;stroke-width:2.1;stroke-dasharray:5 7;opacity:.82;vector-effect:non-scaling-stroke}
 .active-route{fill:none;stroke:#f2ae55;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #f3a846);vector-effect:non-scaling-stroke}
 #mapMarkers{position:absolute;inset:0;z-index:5;pointer-events:none}
 .map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
 .map-imagery-credit{position:absolute;z-index:8;left:12px;bottom:8px;padding:4px 7px;border-radius:3px;background:#101b21d9;color:#e7eeee;font:6px var(--mono);letter-spacing:.03em;pointer-events:none;max-width:calc(100% - 24px)}
+.map-image-status{position:absolute;z-index:9;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 11px;background:#101b21e8;border:1px solid #e7b76e66;border-radius:4px;color:#f4cf96;font:8px var(--mono);letter-spacing:.1em;pointer-events:none}
+.map-image-status.hidden{display:none}
 .map-popover{position:absolute;z-index:20;min-width:170px;max-width:220px;padding:10px 12px;border:1px solid #e6b66f88;border-radius:6px;background:#101b21f2;color:#edf3f2;font:8px var(--mono);line-height:1.65;box-shadow:0 12px 34px #07111699;transform:translate(-50%,calc(-100% - 20px));pointer-events:auto}
 .map-popover button{position:absolute;right:5px;top:3px;border:0;background:none;color:#dbe4e4;font-size:15px;cursor:pointer}
 .map-popover strong{display:block;color:#f2bd72;font-size:8px;letter-spacing:.08em;margin-bottom:3px}
@@ -109,12 +114,13 @@ html,body{background:#e9ece7}
 </head>
 <body>
 <div id="map" aria-label="Satellite image map of VIT Chennai Running Ground">
- <img id="satelliteBase" class="map-raster map-raster-base" alt="" draggable="false">
- <img id="mapRoads" class="map-raster map-raster-overlay" alt="" draggable="false">
- <img id="mapPlaces" class="map-raster map-raster-overlay" alt="" draggable="false">
+ <div id="satelliteTiles" class="map-tile-layer map-satellite-layer"></div>
+ <div id="roadTiles" class="map-tile-layer map-road-layer"></div>
+ <div id="placeTiles" class="map-tile-layer map-place-layer"></div>
  <svg id="mapOverlay" class="map-overlay" aria-hidden="true"><path id="plannedRoute" class="planned-route"></path><path id="activeRoute" class="active-route"></path></svg>
  <div id="mapMarkers"></div>
- <div class="map-imagery-credit">Imagery © Esri, Maxar, Earthstar Geographics · Reference overlays © Esri, HERE, Garmin, OpenStreetMap contributors</div>
+ <div id="mapImageStatus" class="map-image-status">LOADING MAP IMAGERY</div>
+ <div class="map-imagery-credit">Imagery © Esri, Maxar, Earthstar Geographics · Roads &amp; labels © Esri, HERE, Garmin, OpenStreetMap contributors</div>
 </div><div class="map-shade"></div>
 <div class="app">
 <header class="topbar">
@@ -172,21 +178,55 @@ const targets=[
  {p:[12.84220,80.15408],name:"Running Ground · South edge",group:"SCATTERED"},
  {p:[12.84272,80.15408],name:"Running Ground · East edge",group:"SCATTERED"}
 ];
-const bbox="80.15198,12.84142,80.15576,12.84348";
-const exportBase="https://server.arcgisonline.com/ArcGIS/rest/services/";
-const exportQuery="?bbox="+encodeURIComponent(bbox)+"&bboxSR=4326&imageSR=4326&size=1920%2C1080&format=png32&transparent=true&f=image";
-$("satelliteBase").src=exportBase+"World_Imagery/MapServer/export?bbox="+encodeURIComponent(bbox)+"&bboxSR=4326&imageSR=4326&size=1920%2C1080&format=jpg&transparent=false&f=image";
-$("mapRoads").src=exportBase+"Reference/World_Transportation/MapServer/export"+exportQuery;
-$("mapPlaces").src=exportBase+"Reference/World_Boundaries_and_Places/MapServer/export"+exportQuery;
+const tileZoom=20,tileX0=757749,tileY0=486562,tileColumns=9,tileRows=5;
+const tileServices={
+ satellite:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/",
+ roads:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/",
+ places:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/"
+};
+let tilePixel=0,tileLeft=0,tileTop=0,loadedSatellite=0,failedSatellite=0;
+function addTileLayer(containerId,service){
+ const layer=$(containerId);
+ for(let row=0;row<tileRows;row++)for(let col=0;col<tileColumns;col++){
+  const x=tileX0+col,y=tileY0+row,img=document.createElement("img");
+  img.className="map-tile";img.alt="";img.draggable=false;img.decoding="async";
+  img.src=service+tileZoom+"/"+y+"/"+x;
+  if(containerId==="satelliteTiles"){
+   img.addEventListener("load",()=>{loadedSatellite++;if(loadedSatellite>=4)$("mapImageStatus").classList.add("hidden")});
+   img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="SATELLITE IMAGERY UNAVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
+  }
+  layer.appendChild(img);
+ }
+}
+addTileLayer("satelliteTiles",tileServices.satellite);
+addTileLayer("roadTiles",tileServices.roads);
+addTileLayer("placeTiles",tileServices.places);
 let elapsed=0,lastCount=0,timer=null,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay");
 function imageRect(){
- const w=mapEl.clientWidth,h=mapEl.clientHeight,scale=Math.max(w/1920,h/1080),rw=1920*scale,rh=1080*scale;
- return {x:(w-rw)/2,y:(h-rh)/2,w:rw,h:rh};
+ const w=mapEl.clientWidth,h=mapEl.clientHeight;
+ tilePixel=Math.min(w/tileColumns,h/tileRows);
+ const rw=tilePixel*tileColumns,rh=tilePixel*tileRows;
+ tileLeft=(w-rw)/2;tileTop=(h-rh)/2;
+ return {x:tileLeft,y:tileTop,w:rw,h:rh};
 }
 function project(p){
- const r=imageRect();
- return {x:r.x+(p[1]-bounds.west)/(bounds.east-bounds.west)*r.w,y:r.y+(bounds.north-p[0])/(bounds.north-bounds.south)*r.h};
+ const r=imageRect(),n=2**tileZoom;
+ const x=((p[1]+180)/360*n)-tileX0;
+ const latRad=p[0]*Math.PI/180;
+ const y=((1-Math.asinh(Math.tan(latRad))/Math.PI)/2*n)-tileY0;
+ return {x:r.x+x*tilePixel,y:r.y+y*tilePixel};
+}
+function layoutTiles(){
+ imageRect();
+ document.querySelectorAll(".map-tile").forEach((img,i)=>{
+  const col=i%tileColumns,row=Math.floor(i/tileColumns)%tileRows;
+  const layer=img.parentElement;
+  const z=layer.id==="satelliteTiles"?0:layer.id==="roadTiles"?1:2;
+  const x=tileLeft+col*tilePixel,y=tileTop+row*tilePixel;
+  img.style.left=x+"px";img.style.top=y+"px";img.style.width=tilePixel+"px";img.style.height=tilePixel+"px";
+ });
+ const w=mapEl.clientWidth,h=mapEl.clientHeight;svg.setAttribute("viewBox","0 0 "+w+" "+h);
 }
 function pathFor(points){return points.map((p,i)=>{const q=project(p);return (i?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)}).join(" ")}
 function renderRoute(pos,segment){
@@ -252,7 +292,7 @@ function tick(){
  $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';$("temp").innerHTML=(28.6+Math.sin(elapsed/17)*.5).toFixed(1)+' <small>°C</small>';$("humidity").innerHTML=(64.2+Math.sin(elapsed/14)*.8).toFixed(1)+' <small>%</small>';$("pressure").innerHTML=(18420+Math.round(Math.sin(elapsed/8)*46)).toLocaleString("en-IN")+' <small>CT</small>';$("range").innerHTML=(4.82+Math.sin(elapsed/6)*.22).toFixed(2)+' <small>m</small>';$("proximity").textContent="CLEAR";$("signal").innerHTML=(-78+Math.round(Math.sin(elapsed/11)*2))+' <small>dBm</small>';setLog(elapsed);
  if(elapsed>=150){clearInterval(timer);$("aircraftStatus").textContent="GROUND STANDBY";$("aircraftTag").textContent="LANDED";$("armState").textContent="DISARMED";$("flightMode").textContent="STABILIZE";$("aircraftIndicator").style.background="#efad58";$("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>'}
 }
-function refreshMap(){setAircraft(home);renderRoute(home,0);if(lastCount)renderLocations(lastCount)}
+function refreshMap(){layoutTiles();setAircraft(home);renderRoute(home,0);if(lastCount)renderLocations(lastCount)}
 $("recenter").addEventListener("click",()=>{refreshMap();});
 $("googleMaps").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84245,80.15387,19z","_blank","noopener"));
 $("toggleRoute").addEventListener("click",()=>{routeVisible=!routeVisible;$("plannedRoute").style.display=routeVisible?"block":"none";$("activeRoute").style.display=routeVisible?"block":"none";$("toggleRoute").classList.toggle("active",routeVisible)});
@@ -260,9 +300,7 @@ $("togglePeople").addEventListener("click",()=>{peopleVisible=!peopleVisible;doc
 $("locationList").addEventListener("click",event=>{const row=event.target.closest("[data-target-index]");if(!row)return;const marker=markerByIndex[Number(row.dataset.targetIndex)];if(marker)marker.click()});
 mapEl.addEventListener("click",event=>{if(!event.target.closest(".map-marker,.map-popover"))closePopovers()});
 window.addEventListener("resize",()=>{refreshMap()});
-function start(){setAircraft(home);renderRoute(home,0);timer=setInterval(tick,250)}
-$("satelliteBase").addEventListener("load",()=>{$("satelliteBase").dataset.loaded="true"});
-$("satelliteBase").addEventListener("error",()=>{$("satelliteBase").dataset.error="true";$("map").classList.add("map-image-error")});
+function start(){layoutTiles();setAircraft(home);renderRoute(home,0);timer=setInterval(tick,250)}
 start();
 })();
 </script>
