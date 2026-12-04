@@ -434,9 +434,12 @@ async function initRoadOverlay(){
   style.layers.forEach(layer=>{
    if(layer.type==="symbol"){
     const groundNames=["running ground","vit running ground","vit chennai running ground"];
+    const flightAreaNames=["vellore institute of technology chennai","vellore institute of technology - chennai","vit university"];
     const featureName=["downcase",["coalesce",["get","name_en"],["get","name"],["get","name:en"],["get","name:latin"],""]];
     const hideGround=["!",["match",featureName,groundNames,true,false]];
-    layer.filter=layer.filter?["all",layer.filter,hideGround]:hideGround;
+    const hideFlightArea=["!",["match",featureName,flightAreaNames,true,false]];
+    const hiddenLabels=["all",hideGround,hideFlightArea];
+    layer.filter=layer.filter?["all",layer.filter,hiddenLabels]:hiddenLabels;
     layer.layout={...layer.layout};
     delete layer.layout["icon-image"];
     layer.paint={...layer.paint,"text-color":"#68746b","text-halo-color":"#f3f1e9","text-halo-width":1.25,"text-opacity":0.82};
@@ -469,7 +472,7 @@ async function initRoadOverlay(){
    }
   });
   roadMap=new maplibregl.Map({
-   container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:17.45,
+   container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:15.6,
    bearing:0,pitch:0,interactive:false,attributionControl:false,fadeDuration:0,
    maxPitch:0,renderWorldCopies:false
   });
@@ -754,7 +757,7 @@ function tick(now){
  }
 }
 function refreshMap(){
- if(roadMapLoaded)roadMap.easeTo({center:[home[1],home[0]],zoom:17.45,bearing:0,pitch:0,duration:250});
+ if(roadMapLoaded)roadMap.easeTo({center:[home[1],home[0]],zoom:15.6,bearing:0,pitch:0,duration:250});
  setAircraft(home);renderRoute(home,0);
  if(lastCount)renderLocations(lastCount,elapsed);
 }
