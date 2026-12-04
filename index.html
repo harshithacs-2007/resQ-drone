@@ -392,16 +392,16 @@ const bounds={west:80.15475,east:80.15625,south:12.84195,north:12.84320};
 const route=[[12.84262,80.15550],[12.84269,80.15556],[12.84272,80.15543],[12.84258,80.15538],[12.84254,80.15555],[12.84265,80.15561],[12.84262,80.15550]];
 const launchTarget={p:[12.84262,80.15550],name:"LOCAL SEARCH AREA",zone:"LOCAL"};
 const scatteredTargets=[
- {p:[12.84277,80.15525],name:"LOCAL SEARCH AREA",foundAt:48,zone:"LOCAL"},
- {p:[12.84288,80.15568],name:"LOCAL SEARCH AREA",foundAt:54,zone:"LOCAL"},
- {p:[12.84252,80.15589],name:"LOCAL SEARCH AREA",foundAt:60,zone:"LOCAL"},
- {p:[12.84232,80.15557],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
- {p:[12.84228,80.15529],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
- {p:[12.84251,80.15515],name:"LOCAL SEARCH AREA",foundAt:78,zone:"LOCAL"},
- {p:[12.84285,80.15543],name:"LOCAL SEARCH AREA",foundAt:84,zone:"LOCAL"},
- {p:[12.84261,80.15575],name:"LOCAL SEARCH AREA",foundAt:90,zone:"LOCAL"},
- {p:[12.84243,80.15582],name:"LOCAL SEARCH AREA",foundAt:96,zone:"LOCAL"}
-];
+ {p:[12.84277,80.15525],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
+ {p:[12.84288,80.15568],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
+ {p:[12.84252,80.15589],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
+ {p:[12.84232,80.15557],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
+ {p:[12.84228,80.15529],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
+ {p:[12.84251,80.15515],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"},
+ {p:[12.84285,80.15543],name:"LOCAL SEARCH AREA",foundAt:71,zone:"LOCAL"},
+ {p:[12.84261,80.15575],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
+ {p:[12.84243,80.15582],name:"LOCAL SEARCH AREA",foundAt:73,zone:"LOCAL"}
+]
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay");
 let roadMap=null,roadMapLoaded=false,roadMapLoading=false;
@@ -620,28 +620,26 @@ function renderLocations(count,now=elapsed){
  $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());
  markerByIndex={};
  closePopovers();
- if(count>=5){
-  const offsets=[[-15,-9],[10,-12],[17,3],[-8,14],[6,19]];
-  offsets.forEach((offset,index)=>{
-   const el=document.createElement("button");
-   el.type="button";
-   el.className="map-marker survivor-launch-dot survivor-marker";
-   el.setAttribute("aria-label","Detected person at the launch point");
-   el.title="Detected person";
-   const p=project(launchTarget.p);
-   el.style.left=p.x+"px";el.style.top=p.y+"px";
-   el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
-   $("mapMarkers").appendChild(el);
-   attachPopup(el,"DETECTED PERSON","AI detection · launch point",launchTarget.p);
-   markerByIndex[index]=el;
-  });
- }
+ const launchCount=Math.min(5,Math.max(0,Math.floor(now-59)));
+ const offsets=[[-15,-9],[10,-12],[17,3],[-8,14],[6,19]];
+ offsets.slice(0,launchCount).forEach((offset,index)=>{
+  const el=document.createElement("button");
+  el.type="button";
+  el.className="map-marker survivor-launch-dot survivor-marker";
+  el.setAttribute("aria-label","Detected person at the launch point");
+  el.title="Detected person";
+  const p=project(launchTarget.p);
+  el.style.left=p.x+"px";el.style.top=p.y+"px";
+  el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
+  $("mapMarkers").appendChild(el);
+  attachPopup(el,"DETECTED PERSON","AI detection · launch point",launchTarget.p);
+  markerByIndex[index]=el;
+ });
  scatteredTargets.forEach((target,index)=>{
   if(now<target.foundAt)return;
   const el=document.createElement("button");
   el.type="button";
   el.className="map-marker survivor-launch-dot survivor-marker";
-  
   el.setAttribute("aria-label","Detected person inside the search area");
   el.title="Detected person";
   el.style.display=peopleVisible?"grid":"none";
@@ -656,13 +654,29 @@ function setAircraft(p){const q=project(p);aircraft.style.left=q.x+"px";aircraft
 function setLog(t){
  const events=[
    {at:0,text:"Aircraft at launch position",meta:"FLIGHT CONTROL"},
-   {at:8,text:"Takeoff confirmed",meta:"FLIGHT CONTROL"},
-   {at:18,text:"Hover stabilised · 9.0 m AGL",meta:"FLIGHT CONTROL"},
-   {at:36,text:"05 PERSONS DETECTED AT LAUNCH POINT",meta:"TARGET ACQUISITION"},
-   {at:96,text:"09 ADDITIONAL PERSONS DETECTED",meta:"AERIAL SEARCH"},
-   {at:112,text:"Local scan complete",meta:"SENSOR TELEMETRY"},
-   {at:128,text:"Return-to-home initiated",meta:"NAVIGATION"},
-   {at:150,text:"Landing confirmed",meta:"FLIGHT CONTROL"}
+   {at:5,text:"Takeoff initiated",meta:"FLIGHT CONTROL"},
+   {at:14,text:"Climb stabilised · 5.0 m AGL",meta:"FLIGHT CONTROL"},
+   {at:23,text:"Local aerial scan in progress",meta:"SEARCH PATTERN"},
+   {at:60,text:"PERSON 01 DETECTED",meta:"TARGET ACQUISITION"},
+   {at:61,text:"PERSON 02 DETECTED",meta:"TARGET ACQUISITION"},
+   {at:62,text:"PERSON 03 DETECTED",meta:"TARGET ACQUISITION"},
+   {at:63,text:"PERSON 04 DETECTED",meta:"TARGET ACQUISITION"},
+   {at:64,text:"PERSON 05 DETECTED",meta:"TARGET ACQUISITION"},
+   {at:65,text:"PERSON 06 DETECTED",meta:"AERIAL DETECTION"},
+   {at:66,text:"PERSON 07 DETECTED",meta:"AERIAL DETECTION"},
+   {at:67,text:"PERSON 08 DETECTED",meta:"AERIAL DETECTION"},
+   {at:68,text:"PERSON 09 DETECTED",meta:"AERIAL DETECTION"},
+   {at:69,text:"PERSON 10 DETECTED",meta:"AERIAL DETECTION"},
+   {at:70,text:"PERSON 11 DETECTED",meta:"AERIAL DETECTION"},
+   {at:71,text:"PERSON 12 DETECTED",meta:"AERIAL DETECTION"},
+   {at:72,text:"PERSON 13 DETECTED",meta:"AERIAL DETECTION"},
+   {at:73,text:"PERSON 14 DETECTED",meta:"AERIAL DETECTION"},
+   {at:75,text:"Controlled descent initiated",meta:"FLIGHT CONTROL"},
+   {at:85,text:"Low-altitude scan hold",meta:"SEARCH PATTERN"},
+   {at:94,text:"Descent profile continuing",meta:"FLIGHT CONTROL"},
+   {at:110,text:"Final approach",meta:"NAVIGATION"},
+   {at:118,text:"Landing approach · 0.1 m AGL",meta:"FLIGHT CONTROL"},
+   {at:125,text:"Landing confirmed",meta:"FLIGHT CONTROL"}
 ];
  const shown=events.filter(e=>e.at<=t).slice(-4).reverse();
  $("logList").innerHTML=shown.map(e=>'<div class="log-item"><i class="log-dot"></i><div class="log-copy">'+e.text+'<small>'+e.meta+'</small></div></div>').join("");
@@ -679,18 +693,36 @@ function bearingBetween(a,b){
  const x=Math.cos(rad(a[0]))*Math.sin(rad(b[0]))-Math.sin(rad(a[0]))*Math.cos(rad(b[0]))*Math.cos(rad(b[1]-a[1]));
  return (deg(Math.atan2(y,x))+360)%360;
 }
+const altitudeProfile=[
+ [0,0],[5,0],[8,1.5],[10,3.0],[14,5.0],[23,6.5],
+ [24,7.0],[34,7.45],[45,7.15],[56,7.75],[66,7.55],[69,8.0],[70,9.0],
+ [75,8.5],[77,6.8],[78,4.5],[80,4.7],[82,4.4],[85,4.55],
+ [94,3.1],[96,2.0],[110,1.0],[118,0.1],[125,0]
+];
+function altitudeAt(seconds){
+ const time=Math.max(0,Math.min(125,seconds));
+ let index=0;
+ while(index<altitudeProfile.length-2&&time>altitudeProfile[index+1][0])index++;
+ const [startTime,startValue]=altitudeProfile[index];
+ const [endTime,endValue]=altitudeProfile[index+1];
+ const span=endTime-startTime;
+ if(span<=0)return endValue;
+ const t=Math.max(0,Math.min(1,(time-startTime)/span));
+ const eased=t*t*t*(t*(t*6-15)+10);
+ return startValue+(endValue-startValue)*eased;
+}
 function tick(now){
- elapsed=Math.min(150,(now-missionStartedAt)/1000);
- const airborne=elapsed>=8&&elapsed<150;
- const returning=elapsed>=128;
- const landing=elapsed>=143;
- const progress=Math.max(0,Math.min(1,(elapsed-8)/134))*(route.length-1);
+ elapsed=Math.min(125,(now-missionStartedAt)/1000);
+ const airborne=elapsed>=5&&elapsed<125;
+ const returning=elapsed>=110;
+ const landing=elapsed>=118;
+ const progress=Math.max(0,Math.min(1,(elapsed-5)/120))*(route.length-1);
  const idx=Math.min(route.length-2,Math.floor(progress));
  const fraction=Math.max(0,Math.min(1,progress-idx));
  const start=route[idx],end=route[idx+1];
- const pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
- const alt=elapsed<8?0:elapsed<18?9*(elapsed-8)/10:elapsed<143?9:9*Math.max(0,(150-elapsed)/7);
- const speed=!airborne||elapsed>=143?0:returning?0.35:0.42+Math.sin(elapsed/9)*.07;
+ const pos=elapsed<5?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
+ const alt=altitudeAt(elapsed);
+ const speed=!airborne||elapsed>=125?0:returning?0.22+0.035*Math.sin(elapsed/3):0.28+0.045*Math.sin(elapsed/8);
  const battery=Math.max(93,97-Math.floor(elapsed/38));
  setAircraft(pos);renderRoute(pos,idx);
 
@@ -727,25 +759,25 @@ function tick(now){
   }
  }
 
- const launchTargetsFound=elapsed>=36;
+ const launchDetectedCount=Math.min(5,Math.max(0,Math.floor(elapsed-59)));
  const additionalDetections=scatteredTargets.filter(target=>elapsed>=target.foundAt);
- const count=launchTargetsFound?5+additionalDetections.length:0;
+ const count=launchDetectedCount+additionalDetections.length;
  if(count!==lastCount){renderLocations(count,elapsed);lastCount=count}
  $("togglePeople").textContent="PEOPLE DETECTED · "+String(count).padStart(2,"0");
  $("peopleCount").textContent=String(count).padStart(2,"0");
  $("peopleStatus").textContent=count===0?"SCANNING":"DETECTIONS ACTIVE";
  $("locationStatus").textContent=count===0?"SEARCHING":String(count)+" POSITIONS LOGGED";
 
- const registerRows=launchTargetsFound
-  ?[
-    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:launchTarget.p,zone:"AREA"})),
-    ...additionalDetections.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
-   ]
-  :[];
+ const registerRows=count>0
+   ?[
+     ...Array.from({length:launchDetectedCount},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:launchTarget.p,zone:"LOCAL"})),
+     ...additionalDetections.map((target,i)=>({index:i+launchDetectedCount,label:"PERSON · "+String(i+launchDetectedCount+1).padStart(2,"0"),coord:target.p,zone:target.zone}))
+    ]
+   :[];
  $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">LOCAL FIX</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
 
  setLog(elapsed);
- if(elapsed>=150){
+ if(elapsed>=125){
   cancelAnimationFrame(frameHandle);
   $("aircraftStatus").textContent="GROUND STANDBY";
   $("aircraftTag").textContent="LANDED";
