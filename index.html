@@ -239,7 +239,7 @@ function addTileLayer(containerId,service){
    img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="MAP TILES NOT AVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
   }
   layer.appendChild(img);
-  img.src=service+tileZoom+"/"+y+"/"+x;
+  img.src=containerId==="streetTiles"?service+tileZoom+"/"+x+"/"+y+".png":service+tileZoom+"/"+y+"/"+x;
  }
 }
 addTileLayer("satelliteTiles",tileServices.satellite);
