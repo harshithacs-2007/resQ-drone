@@ -235,7 +235,7 @@ function addTileLayer(containerId,service){
    img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="MAP TILES NOT AVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
   }
   layer.appendChild(img);
-  img.src=containerId==="streetTiles"?service+tileZoom+"/"+x+"/"+y+".png":service+tileZoom+"/"+y+"/"+x;
+  img.src=service+tileZoom+"/"+y+"/"+x;
  }
 }
 addTileLayer("satelliteTiles",tileServices.satellite);
@@ -262,7 +262,7 @@ async function initRoadOverlay(){
    const path=roadLayers[pedestrianIndex];
    roadLayers.splice(pedestrianIndex,0,{
     ...path,id:"road_path_pedestrian_outline",
-    paint:{...path.paint,"line-color":"rgba(10,19,24,0.88)","line-width":["+",path.paint["line-width"],2.6],"line-opacity":0.92}
+    paint:{...path.paint,"line-color":"rgba(10,19,24,0.88)","line-width":["interpolate",["linear"],["zoom"],14,3,18,8,20,12],"line-opacity":0.92}
    });
   }
   style.layers=roadLayers;
@@ -273,13 +273,11 @@ async function initRoadOverlay(){
    const casing=layer.id.includes("casing")||layer.id==="road_path_pedestrian_outline";
    const pedestrian=layer.id.includes("path_pedestrian");
    const water=layer.id.startsWith("waterway_");
-   const width=layer.paint["line-width"];
    layer.paint={
     ...layer.paint,
     "line-color":casing?"rgba(10,19,24,0.88)":pedestrian?"rgba(255,255,255,0.99)":water?"rgba(104,190,235,0.92)":"rgba(250,252,250,0.98)",
     "line-opacity":casing?0.94:0.99
    };
-   if(width)layer.paint["line-width"]=["*",width,casing?1.12:1.2];
   });
   roadMap=new maplibregl.Map({
    container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:roadOverlayZoom(),
