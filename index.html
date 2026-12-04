@@ -355,21 +355,16 @@ const $=id=>document.getElementById(id);
 const home=[12.84245,80.15387];
 const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
-const launchTarget={p:[12.84248,80.15386],name:"AB2",zone:"AB2"};
+const launchTarget={p:[12.84248,80.15386],name:"SEARCH AREA",zone:"AREA"};
 const scatteredTargets=[
- {p:[12.84270,80.15386],name:"AB1",foundAt:78,zone:"AB1"},
- {p:[12.84249,80.15410],name:"AB1",foundAt:83,zone:"AB1"},
- {p:[12.84226,80.15382],name:"AB2",foundAt:88,zone:"AB2"},
- {p:[12.84234,80.15366],name:"AB2",foundAt:93,zone:"AB2"},
- {p:[12.84282,80.15360],name:"AB3",foundAt:98,zone:"AB3"},
- {p:[12.84280,80.15418],name:"AB1",foundAt:103,zone:"AB1"},
- {p:[12.84216,80.15416],name:"AB3",foundAt:108,zone:"AB3"},
- {p:[12.84210,80.15368],name:"AB2",foundAt:113,zone:"AB2"}
-];
-const zoneAnchors=[
- {name:"AB1",p:[12.84272,80.15406]},
- {name:"AB2",p:[12.84246,80.15367]},
- {name:"AB3",p:[12.84217,80.15403]}
+ {p:[12.84270,80.15386],name:"SEARCH AREA",foundAt:78,zone:"AREA"},
+ {p:[12.84249,80.15410],name:"SEARCH AREA",foundAt:83,zone:"AREA"},
+ {p:[12.84226,80.15382],name:"SEARCH AREA",foundAt:88,zone:"AREA"},
+ {p:[12.84234,80.15366],name:"SEARCH AREA",foundAt:93,zone:"AREA"},
+ {p:[12.84282,80.15360],name:"SEARCH AREA",foundAt:98,zone:"AREA"},
+ {p:[12.84280,80.15418],name:"SEARCH AREA",foundAt:103,zone:"AREA"},
+ {p:[12.84216,80.15416],name:"SEARCH AREA",foundAt:108,zone:"AREA"},
+ {p:[12.84210,80.15368],name:"SEARCH AREA",foundAt:113,zone:"AREA"}
 ];
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay");
@@ -433,7 +428,7 @@ async function initRoadOverlay(){
    maxPitch:0,renderWorldCopies:false
   });
   roadMap.on("load",()=>{
-   roadMapLoaded=true;syncRoadOverlay();renderZoneLabels();
+   roadMapLoaded=true;syncRoadOverlay();
    setAircraft(home);renderRoute(home,0);
    missionStartedAt=performance.now();frameHandle=requestAnimationFrame(tick);
   });
@@ -445,14 +440,6 @@ function project(p){
  if(roadMap){const q=roadMap.project([p[1],p[0]]);return {x:q.x,y:q.y}}
  const rect=mapEl.getBoundingClientRect();
  return {x:(p[1]-bounds.west)/(bounds.east-bounds.west)*rect.width,y:(bounds.north-p[0])/(bounds.north-bounds.south)*rect.height};
-}
-function renderZoneLabels(){
- const layer=$("mapZoneLabels");if(!layer)return;
- layer.innerHTML="";
- zoneAnchors.forEach(zone=>{
-  const q=project(zone.p),el=document.createElement("div");
-  el.className="map-zone-label";el.textContent=zone.name;el.style.left=q.x+"px";el.style.top=q.y+"px";layer.appendChild(el);
- });
 }
 function pathFor(points){return points.map((p,i)=>{const q=project(p);return (i?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)}).join(" ")}
 function renderRoute(pos,segment){
@@ -509,7 +496,7 @@ function renderLocations(count,now=elapsed){
    el.type="button";
    el.className="map-marker survivor-launch-dot survivor-marker";
    el.setAttribute("aria-label","Detected person "+(index+1)+" at the launch area");
-   el.title="Person "+(index+1)+" · AB2";
+   el.title="Person "+(index+1);
    const p=project(launchTarget.p);
    el.style.left=p.x+"px";el.style.top=p.y+"px";
    el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
@@ -626,7 +613,7 @@ function tick(now){
 
  const registerRows=launchTargetsFound
   ?[
-    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:launchTarget.p,zone:"AB2"})),
+    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:launchTarget.p,zone:"AREA"})),
     ...additionalDetections.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
    ]
   :[];
@@ -646,7 +633,7 @@ function tick(now){
 }
 function refreshMap(){
  if(roadMapLoaded)roadMap.easeTo({center:[home[1],home[0]],zoom:18.3,bearing:0,pitch:0,duration:250});
- setAircraft(home);renderRoute(home,0);renderZoneLabels();
+ setAircraft(home);renderRoute(home,0);
  if(lastCount)renderLocations(lastCount,elapsed);
 }
 $("recenter").addEventListener("click",()=>{refreshMap();});
