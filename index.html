@@ -98,6 +98,7 @@ html,body{background:#e9ece7}
 .map-street-layer{z-index:1;opacity:.68;mix-blend-mode:multiply}
 .map-road-layer{z-index:2;opacity:1;mix-blend-mode:normal}
 .map-place-layer{z-index:3;opacity:1;mix-blend-mode:normal}
+.map-label-scrub{position:absolute;z-index:3;display:block;max-width:none;pointer-events:none;user-select:none;clip-path:inset(22% 25% 60% 39%)}
 .map-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
 .planned-route{fill:none;stroke:#ffd18a;stroke-width:2.1;stroke-dasharray:5 7;opacity:.82;vector-effect:non-scaling-stroke}
 .active-route{fill:none;stroke:#f2ae55;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #f3a846);vector-effect:non-scaling-stroke}
@@ -163,7 +164,7 @@ html,body{background:#e9ece7}
 </header>
 <div class="map-context" aria-label="Map overlay controls">
  <button class="map-action active" id="toggleRoute" type="button">FLIGHT PATH</button>
- <button class="map-action active" id="togglePeople" type="button">SURVIVORS · 09</button>
+ <button class="map-action active" id="togglePeople" type="button">PEOPLE DETECTED · 00</button>
 </div>
 <div class="map-key" aria-label="Map legend">
  <span class="key-item"><i class="key-aircraft"></i> AIRCRAFT</span>
@@ -178,7 +179,7 @@ html,body{background:#e9ece7}
 <section class="right-stack">
  <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div></div></section>
  <section class="panel navigation-panel"><div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">COMPASS</span></div><div class="nav-body"><div class="compass"><span class="direction n">N</span><span class="direction e">E</span><span class="direction s">S</span><span class="direction w">W</span><i class="needle" id="needle"></i><i class="compass-center"></i></div><div class="nav-values"><div><div class="micro">HEADING</div><div class="nav-value" id="heading">000<small>°</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="nav-value" id="homeDistance">0<small> m</small></div></div></div></div></section>
- <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 09</small></strong><div class="people-caption">SURVIVORS LOCATED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">04 PENDING</b></div></div></div></section>
+ <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 09</small></strong><div class="people-caption">PEOPLE DETECTED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">04 PENDING</b></div></div></div></section>
  <section class="panel location-panel"><div class="panel-head"><span class="panel-title">DETECTED POSITIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SCAN IN PROGRESS<small>TARGET ACQUISITION</small></div></div></div></section>
 </section>
 <section class="sensor-dock">
@@ -210,10 +211,10 @@ const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
 const groupTarget={p:[12.84248,80.15386],name:"Group position"};
 const scatteredTargets=[
- {p:[12.84270,80.15368],name:"Sector north"},
- {p:[12.84223,80.15363],name:"Sector west"},
- {p:[12.84220,80.15408],name:"Sector south"},
- {p:[12.84272,80.15408],name:"Sector east"}
+ {p:[12.84270,80.15386],name:"North pathway"},
+ {p:[12.84249,80.15410],name:"East pathway"},
+ {p:[12.84226,80.15382],name:"South pathway"},
+ {p:[12.84234,80.15366],name:"West pathway"}
 ];
 const tileZoom=19,tileColumns=9,tileRows=5;
 const tileWorldSize=2**tileZoom;
@@ -247,6 +248,14 @@ addTileLayer("roadTiles",tileServices.roads);
 addTileLayer("placeTiles",tileServices.places);
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay");
+const mapLabelScrub=document.createElement("img");
+mapLabelScrub.id="mapLabelScrub";
+mapLabelScrub.alt="";
+mapLabelScrub.draggable=false;
+mapLabelScrub.decoding="async";
+mapLabelScrub.className="map-label-scrub";
+mapLabelScrub.src=tileServices.satellite+tileZoom+"/"+(tileY0+2)+"/"+(tileX0+4);
+mapEl.appendChild(mapLabelScrub);
 function imageRect(){
  const w=mapEl.clientWidth,h=mapEl.clientHeight;
  tilePixel=Math.max(w/tileColumns,h/tileRows);
@@ -263,6 +272,10 @@ function project(p){
 }
 function layoutTiles(){
  imageRect();
+ mapLabelScrub.style.left=(tileLeft+4*tilePixel)+"px";
+ mapLabelScrub.style.top=(tileTop+2*tilePixel)+"px";
+ mapLabelScrub.style.width=tilePixel+"px";
+ mapLabelScrub.style.height=tilePixel+"px";
  document.querySelectorAll(".map-tile").forEach((img,i)=>{
   const col=i%tileColumns,row=Math.floor(i/tileColumns)%tileRows;
   const layer=img.parentElement;
@@ -438,6 +451,7 @@ function tick(now){
  const scatteredFound=elapsed>=78;
  const count=scatteredFound?9:groupFound?5:0;
  if(count!==lastCount){renderLocations(count);lastCount=count}
+ $("togglePeople").textContent="PEOPLE DETECTED · "+String(count).padStart(2,"0");
  $("peopleCount").innerHTML=String(count).padStart(2,"0")+' <small>/ 09</small>';
  $("peopleStatus").textContent=count===9?"09 LOCATED":count===5?"05 LOCATED":"SCANNING";
  $("groupCount").textContent=count>=5?"05 CONFIRMED":"05 PENDING";
