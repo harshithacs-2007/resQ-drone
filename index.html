@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101820"><title>resQ crew | Search &amp; Rescue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+
 <style>
 :root{--ink:#111b22;--panel:rgba(12,20,25,.94);--panel2:rgba(17,27,33,.96);--line:rgba(184,204,211,.17);--white:#eef3f4;--muted:#a0b0b6;--dim:#718188;--amber:#efad58;--cyan:#7dd4dc;--green:#91d3a4;--red:#ef777b;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e0df;color:var(--white);font-family:var(--sans)}button{font:inherit}
@@ -88,10 +88,34 @@ html,body{background:#e9ece7}
 @media(max-width:930px){.left-stack{width:215px}.right-stack{width:220px}.sensor-dock{left:230px;right:230px}.maplibregl-ctrl-bottom-right{right:230px!important}.map-key{bottom:182px}.map-context{top:112px}}
 @media(max-width:680px){.topbar{height:58px;padding-inline:13px}.left-stack{width:auto;top:auto}.right-stack{width:auto}.sensor-dock{left:auto;right:auto}.map-context{position:fixed;top:94px;z-index:820}.map-key{position:fixed;z-index:820;bottom:12px;left:50%;gap:9px;padding:7px 9px}.maplibregl-ctrl-bottom-right{right:10px!important;bottom:10px!important}.map-caption{top:63px}.map-shade{display:none}}
 
+
+/* Static satellite-image map: image layers only, with independent mission overlays */
+#map{position:fixed;inset:0;z-index:0;overflow:hidden;background:#27352e}
+.map-raster{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
+.map-raster-base{z-index:0;filter:saturate(.86) contrast(1.04) brightness(.88)}
+.map-raster-overlay{z-index:1;opacity:.94;mix-blend-mode:screen}
+.map-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+.planned-route{fill:none;stroke:#ffd18a;stroke-width:2.1;stroke-dasharray:5 7;opacity:.82;vector-effect:non-scaling-stroke}
+.active-route{fill:none;stroke:#f2ae55;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #f3a846);vector-effect:non-scaling-stroke}
+#mapMarkers{position:absolute;inset:0;z-index:5;pointer-events:none}
+.map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+.map-imagery-credit{position:absolute;z-index:8;left:12px;bottom:8px;padding:4px 7px;border-radius:3px;background:#101b21d9;color:#e7eeee;font:6px var(--mono);letter-spacing:.03em;pointer-events:none;max-width:calc(100% - 24px)}
+.map-popover{position:absolute;z-index:20;min-width:170px;max-width:220px;padding:10px 12px;border:1px solid #e6b66f88;border-radius:6px;background:#101b21f2;color:#edf3f2;font:8px var(--mono);line-height:1.65;box-shadow:0 12px 34px #07111699;transform:translate(-50%,calc(-100% - 20px));pointer-events:auto}
+.map-popover button{position:absolute;right:5px;top:3px;border:0;background:none;color:#dbe4e4;font-size:15px;cursor:pointer}
+.map-popover strong{display:block;color:#f2bd72;font-size:8px;letter-spacing:.08em;margin-bottom:3px}
+.map-popover small{color:#a9bbc0}
+@media(max-width:680px){.map-imagery-credit{font-size:5px;max-width:calc(100% - 20px)}}
 </style>
 </head>
 <body>
-<div id="map" aria-label="Interactive 3D vector map of VIT Chennai running ground"></div><div class="map-shade"></div>
+<div id="map" aria-label="Satellite image map of VIT Chennai Running Ground">
+ <img id="satelliteBase" class="map-raster map-raster-base" alt="" draggable="false">
+ <img id="mapRoads" class="map-raster map-raster-overlay" alt="" draggable="false">
+ <img id="mapPlaces" class="map-raster map-raster-overlay" alt="" draggable="false">
+ <svg id="mapOverlay" class="map-overlay" aria-hidden="true"><path id="plannedRoute" class="planned-route"></path><path id="activeRoute" class="active-route"></path></svg>
+ <div id="mapMarkers"></div>
+ <div class="map-imagery-credit">Imagery © Esri, Maxar, Earthstar Geographics · Reference overlays © Esri, HERE, Garmin, OpenStreetMap contributors</div>
+</div><div class="map-shade"></div>
 <div class="app">
 <header class="topbar">
  <div class="brandline"><div class="brand-symbol">rQ</div><div class="wordmark">res<span>Q</span> crew</div><div class="brand-divider"></div><div class="mission-head"><span class="micro">MISSION</span><span class="mission-value">VIT CHENNAI · RUNNING GROUND SEARCH</span></div></div>
@@ -128,10 +152,12 @@ html,body{background:#e9ece7}
  <div class="sensor"><div class="sensor-label">RADIO SIGNAL</div><div class="sensor-value" id="signal">−78 <small>dBm</small></div><div class="sensor-note">LINK STRENGTH</div></div>
 </div></section>
 </div>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
 <script>
 (()=>{"use strict";
-const $=id=>document.getElementById(id),home=[12.84245,80.15387];
+const $=id=>document.getElementById(id);
+const home=[12.84245,80.15387];
+const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
 const targets=[
  {p:[12.84248,80.15386],name:"Running Ground · Group 01",group:"GROUP"},
@@ -146,76 +172,51 @@ const targets=[
  {p:[12.84220,80.15408],name:"Running Ground · South edge",group:"SCATTERED"},
  {p:[12.84272,80.15408],name:"Running Ground · East edge",group:"SCATTERED"}
 ];
-const map=new maplibregl.Map({
- container:"map",
- style:"https://tiles.openfreemap.org/styles/liberty",
- center:home,
- zoom:18.35,
- pitch:38,
- bearing:-12,
- antialias:true,
- attributionControl:true,
- cooperativeGestures:false,
- maxPitch:42,
- dragPan:false,
- dragRotate:false,
- scrollZoom:false,
- boxZoom:false,
- doubleClickZoom:false,
- keyboard:false,
- touchZoomRotate:false
-});
-map.addControl(new maplibregl.ScaleControl({maxWidth:100,unit:"metric"}),"bottom-right");
-let aircraftMarker=null, targetMarkers=[],markerByIndex={},elapsed=0,lastCount=0,timer=null,peopleVisible=true,routeVisible=true;
-function makeAircraftElement(){
- const el=document.createElement("div");el.className="aircraft-pin";
- el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12 7 7 4 4M16 12l9-5 3-3M16 20l-9 5-3 3M16 20l9 5 3 3M12 13l4-3 4 3v6l-4 3-4-3z"/><circle cx="4" cy="4" r="2.2"/><circle cx="28" cy="4" r="2.2"/><circle cx="4" cy="28" r="2.2"/><circle cx="28" cy="28" r="2.2"/><path d="M16 15v2m-1-1h2"/></svg>';
- el.setAttribute("aria-label","Rescue aircraft");return el;
+const bbox="80.15198,12.84142,80.15576,12.84348";
+const exportBase="https://server.arcgisonline.com/ArcGIS/rest/services/";
+const exportQuery="?bbox="+encodeURIComponent(bbox)+"&bboxSR=4326&imageSR=4326&size=1920%2C1080&format=png32&transparent=true&f=image";
+$("satelliteBase").src=exportBase+"World_Imagery/MapServer/export?bbox="+encodeURIComponent(bbox)+"&bboxSR=4326&imageSR=4326&size=1920%2C1080&format=jpg&transparent=false&f=image";
+$("mapRoads").src=exportBase+"Reference/World_Transportation/MapServer/export"+exportQuery;
+$("mapPlaces").src=exportBase+"Reference/World_Boundaries_and_Places/MapServer/export"+exportQuery;
+let elapsed=0,lastCount=0,timer=null,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
+const mapEl=$("map"),svg=$("mapOverlay");
+function imageRect(){
+ const w=mapEl.clientWidth,h=mapEl.clientHeight,scale=Math.max(w/1920,h/1080),rw=1920*scale,rh=1080*scale;
+ return {x:(w-rw)/2,y:(h-rh)/2,w:rw,h:rh};
 }
-function makeSurvivorElement(index){
- const el=document.createElement("div");el.className="survivor-pin";el.textContent=String(index+1).padStart(2,"0");el.setAttribute("aria-label","Person location "+(index+1));return el;
+function project(p){
+ const r=imageRect();
+ return {x:r.x+(p[1]-bounds.west)/(bounds.east-bounds.west)*r.w,y:r.y+(bounds.north-p[0])/(bounds.north-bounds.south)*r.h};
 }
-function popupHTML(t,i){
- return '<strong>PERSON LOCATION '+String(i+1).padStart(2,"0")+'</strong><br>'+t.name+'<br><span style="color:#a9bbc0">'+t.p[0].toFixed(5)+'° N · '+t.p[1].toFixed(5)+'° E</span><br><span style="color:#91d3a4">LOCATION MARKED</span>';
+function pathFor(points){return points.map((p,i)=>{const q=project(p);return (i?"L":"M")+q.x.toFixed(1)+" "+q.y.toFixed(1)}).join(" ")}
+function renderRoute(pos,segment){
+ const plan=route.map(project).map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ const active=route.slice(0,segment+1).concat([pos]).map(project).map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ $("plannedRoute").setAttribute("d",plan);$("activeRoute").setAttribute("d",active);
+ $("plannedRoute").style.display=routeVisible?"block":"none";$("activeRoute").style.display=routeVisible?"block":"none";
 }
-function makeGroupElement(){
- const el=document.createElement("div");el.className="survivor-cluster";el.textContent="07";el.setAttribute("aria-label","Seven people at one location");return el;
+function makeAircraft(){
+ let el=document.getElementById("aircraftMapMarker");
+ if(!el){el=document.createElement("div");el.id="aircraftMapMarker";el.className="map-marker aircraft-pin";el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12 7 7 4 4M16 12l9-5 3-3M16 20l-9 5-3 3M16 20l9 5 3 3M12 13l4-3 4 3v6l-4 3-4-3z"/><circle cx="4" cy="4" r="2.2"/><circle cx="28" cy="4" r="2.2"/><circle cx="4" cy="28" r="2.2"/><circle cx="28" cy="28" r="2.2"/></svg>';$("mapMarkers").appendChild(el)}
+ return el;
+}
+const aircraft=makeAircraft();
+function closePopovers(){popovers.forEach(p=>p.remove());popovers=[]}
+function attachPopup(el,title,detail,coord){
+ el.addEventListener("click",ev=>{ev.stopPropagation();closePopovers();const q=project(coord),box=document.createElement("div");box.className="map-popover";box.style.left=q.x+"px";box.style.top=q.y+"px";box.innerHTML="<button aria-label='Close'>×</button><strong>"+title+"</strong>"+detail+"<br><small>"+coord[0].toFixed(5)+"° N · "+coord[1].toFixed(5)+"° E</small>";box.querySelector("button").addEventListener("click",closePopovers);$("mapMarkers").appendChild(box);popovers.push(box)});
 }
 function renderLocations(n){
- targetMarkers.forEach(m=>m.remove());targetMarkers=[];markerByIndex={};
+ $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());markerByIndex={};closePopovers();
  if(n>=7){
-  const group=targets[0],cluster=new maplibregl.Marker({element:makeGroupElement(),anchor:"center"})
-   .setLngLat([group.p[1],group.p[0]])
-   .setPopup(new maplibregl.Popup({offset:18,closeButton:true,closeOnClick:false}).setHTML("<strong>GROUP LOCATION · 07 PEOPLE</strong><br>VIT Running Ground<br><span style='color:#a9bbc0'>"+group.p[0].toFixed(5)+"° N · "+group.p[1].toFixed(5)+"° E</span>"))
-   .addTo(map);
-  targetMarkers.push(cluster);if(!peopleVisible)cluster.getElement().style.display="none";for(let k=0;k<7;k++)markerByIndex[k]=cluster;
+  const t=targets[0],el=document.createElement("button");el.type="button";el.className="map-marker survivor-cluster survivor-marker";el.textContent="07";el.style.display=peopleVisible?"grid":"none";const p=project(t.p);el.style.left=p.x+"px";el.style.top=p.y+"px";$("mapMarkers").appendChild(el);attachPopup(el,"GROUP LOCATION · 07 PEOPLE","VIT Chennai Running Ground",t.p);for(let k=0;k<7;k++)markerByIndex[k]=el;
  }
  for(let i=7;i<Math.min(n,targets.length);i++){
-  const t=targets[i],marker=new maplibregl.Marker({element:makeSurvivorElement(i),anchor:"center"})
-   .setLngLat([t.p[1],t.p[0]])
-   .setPopup(new maplibregl.Popup({offset:16,closeButton:true,closeOnClick:false}).setHTML(popupHTML(t,i)))
-   .addTo(map);
-  targetMarkers.push(marker);if(!peopleVisible)marker.getElement().style.display="none";markerByIndex[i]=marker;
+  const t=targets[i],el=document.createElement("button");el.type="button";el.className="map-marker survivor-pin survivor-marker";el.textContent=String(i-6).padStart(2,"0");el.style.display=peopleVisible?"grid":"none";const p=project(t.p);el.style.left=p.x+"px";el.style.top=p.y+"px";$("mapMarkers").appendChild(el);attachPopup(el,"PERSON LOCATION "+String(i+1).padStart(2,"0"),t.name,t.p);markerByIndex[i]=el;
  }
 }
-function updateRoute(position,segment){
- const coords=route.slice(0,segment+1).map(p=>[p[1],p[0]]);
- coords.push([position[1],position[0]]);
- if(coords.length===1)coords.push(coords[0]);
- const data={type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}};
- if(map.getSource("resq-route"))map.getSource("resq-route").setData(data);
-}
-const events=[
- {at:0,text:"Aircraft positioned at the launch point",meta:"FLIGHT OPERATIONS"},
- {at:8,text:"Aircraft lifted from the running ground",meta:"FLIGHT OPERATIONS"},
- {at:28,text:"Search pattern established over the field",meta:"NAVIGATION"},
- {at:62,text:"Seven people located at the group position",meta:"PERSON LOCATION REGISTER"},
- {at:94,text:"SCATTERED SURVIVORS LOCATED · FOUR POSITIONS",meta:"PERSON LOCATION REGISTER"},
- {at:116,text:"Environmental sweep recorded across the search area",meta:"ENVIRONMENTAL READINGS"},
- {at:132,text:"Return to launch point initiated",meta:"NAVIGATION"},
- {at:150,text:"Aircraft landed at the launch position",meta:"FLIGHT OPERATIONS"}
-];
+function setAircraft(p){const q=project(p);aircraft.style.left=q.x+"px";aircraft.style.top=q.y+"px"}
 function setLog(t){
+ const events=[{at:0,text:"Aircraft positioned at the launch point",meta:"FLIGHT OPERATIONS"},{at:8,text:"Aircraft lifted from the running ground",meta:"FLIGHT OPERATIONS"},{at:28,text:"Search pattern established over the field",meta:"NAVIGATION"},{at:62,text:"Seven people located at the group position",meta:"PERSON LOCATION REGISTER"},{at:94,text:"SCATTERED SURVIVORS LOCATED · FOUR POSITIONS",meta:"PERSON LOCATION REGISTER"},{at:116,text:"Environmental sweep recorded across the search area",meta:"ENVIRONMENTAL READINGS"},{at:132,text:"Return to launch point initiated",meta:"NAVIGATION"},{at:150,text:"Aircraft landed at the launch position",meta:"FLIGHT OPERATIONS"}];
  const shown=events.filter(e=>e.at<=t).slice(-4).reverse();
  $("logList").innerHTML=shown.map(e=>'<div class="log-item"><i class="log-dot"></i><div class="log-copy">'+e.text+'<small>'+e.meta+'</small></div></div>').join("");
  $("logStatus").textContent=t>=150?"COMPLETE":t?"ACTIVE":"READY";
@@ -235,82 +236,34 @@ function tick(){
  elapsed=Math.min(150,elapsed+0.25);
  const airborne=elapsed>=8&&elapsed<150,returning=elapsed>=132;
  const progress=Math.max(0,Math.min(1,(elapsed-8)/124))*(route.length-1);
- const idx=Math.min(route.length-2,Math.floor(progress));
- const fraction=Math.max(0,Math.min(1,progress-idx));
- const start=route[idx],end=route[idx+1];
- const pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
+ const idx=Math.min(route.length-2,Math.floor(progress)),fraction=Math.max(0,Math.min(1,progress-idx));
+ const start=route[idx],end=route[idx+1],pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
  const alt=elapsed<8?0:elapsed<18?5.4*(elapsed-8)/10:returning?5.4*Math.max(0,(150-elapsed)/18):5.4+Math.sin(elapsed/8)*.18;
- const speed=!airborne?0:returning?0.8:1.65+Math.sin(elapsed/7)*.16;
- const battery=Math.max(93,97-Math.floor(elapsed/38));
- if(aircraftMarker)aircraftMarker.setLngLat([pos[1],pos[0]]);
- updateRoute(pos,idx);
- $("aircraftStatus").textContent=returning?"RETURNING TO HOME":airborne?"IN FLIGHT":"GROUND STANDBY";
- $("aircraftTag").textContent=returning?"RETURNING":airborne?"AIRBORNE":"STANDBY";
- $("armState").textContent=airborne?"ARMED":"DISARMED";
- $("positionState").textContent=airborne?(returning?"HOMEBOUND":"SEARCH AREA"):"HOME";
- $("flightMode").textContent=returning?"RTL":airborne?"AUTO":"STABILIZE";
- $("aircraftIndicator").style.background=airborne?"#91d3a4":"#efad58";
- $("altitude").innerHTML=alt.toFixed(1)+' <small>m</small>';$("altMini").innerHTML=alt.toFixed(1)+' <small>m</small>';
- $("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>';$("speedMini").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
- $("battery").innerHTML=battery+' <small>%</small>';$("batterySmall").textContent=battery+"%";$("batteryBar").style.width=battery+"%";
- $("gps").textContent=elapsed>=14?"3D FIX":"ACQUIRING";$("satellites").textContent=elapsed>=14?"SATELLITES · 12":"SATELLITES · 00";
- const heading=Math.round(bearingBetween(route[idx],route[Math.min(idx+1,route.length-1)]));
- $("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';$("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";
- $("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
- const n=elapsed>=94?11:elapsed>=62?7:0;
- if(n!==lastCount){renderLocations(n);lastCount=n}
- $("peopleCount").innerHTML=String(n).padStart(2,"0")+' <small>/ 11</small>';
- $("peopleStatus").textContent=n===11?"11 LOCATIONS":n===7?"07 LOCATIONS":"SCANNING";
- $("groupCount").textContent=n>=7?"07 MARKED":"PENDING";$("individualCount").textContent=n>=11?"04 MARKED":"PENDING";
- $("locationStatus").textContent=n?"COORDINATES LOGGED":"SEARCHING";
+ const speed=!airborne?0:returning?0.8:1.65+Math.sin(elapsed/7)*.16,battery=Math.max(93,97-Math.floor(elapsed/38));
+ setAircraft(pos);renderRoute(pos,idx);
+ $("aircraftStatus").textContent=returning?"RETURNING TO HOME":airborne?"IN FLIGHT":"GROUND STANDBY";$("aircraftTag").textContent=returning?"RETURNING":airborne?"AIRBORNE":"STANDBY";$("armState").textContent=airborne?"ARMED":"DISARMED";$("positionState").textContent=airborne?(returning?"HOMEBOUND":"SEARCH AREA"):"HOME";$("flightMode").textContent=returning?"RTL":airborne?"AUTO":"STABILIZE";$("aircraftIndicator").style.background=airborne?"#91d3a4":"#efad58";
+ $("altitude").innerHTML=alt.toFixed(1)+' <small>m</small>';$("altMini").innerHTML=alt.toFixed(1)+' <small>m</small>';$("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>';$("speedMini").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
+ $("battery").innerHTML=battery+' <small>%</small>';$("batterySmall").textContent=battery+"%";$("batteryBar").style.width=battery+"%";$("gps").textContent=elapsed>=14?"3D FIX":"ACQUIRING";$("satellites").textContent=elapsed>=14?"SATELLITES · 12":"SATELLITES · 00";
+ const heading=Math.round(bearingBetween(route[idx],route[Math.min(idx+1,route.length-1)]));$("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';$("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";$("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
+ const n=elapsed>=94?11:elapsed>=62?7:0;if(n!==lastCount){renderLocations(n);lastCount=n}
+ $("peopleCount").innerHTML=String(n).padStart(2,"0")+' <small>/ 11</small>';$("peopleStatus").textContent=n===11?"11 LOCATIONS":n===7?"07 LOCATIONS":"SCANNING";$("groupCount").textContent=n>=7?"07 MARKED":"PENDING";$("individualCount").textContent=n>=11?"04 MARKED":"PENDING";$("locationStatus").textContent=n?"COORDINATES LOGGED":"SEARCHING";
  const registerIndices=n>=11?[0,7,8,9,10]:n>=7?[0]:[];
- $("locationList").innerHTML=registerIndices.length?registerIndices.map((targetIndex,rowIndex)=>{
-  const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":t.name.replace("Running Ground · ","SCATTERED · ").toUpperCase();
-  return '<div class="location-item" data-target-index="'+targetIndex+'"><div class="loc-number">'+(targetIndex===0?"07":String(rowIndex).padStart(2,"0"))+'</div><div><div class="loc-name">'+title+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>';
- }).join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
- $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';
- $("temp").innerHTML=(28.6+Math.sin(elapsed/17)*.5).toFixed(1)+' <small>°C</small>';
- $("humidity").innerHTML=(64.2+Math.sin(elapsed/14)*.8).toFixed(1)+' <small>%</small>';
- $("pressure").innerHTML=(18420+Math.round(Math.sin(elapsed/8)*46)).toLocaleString("en-IN")+' <small>CT</small>';
- $("range").innerHTML=(4.82+Math.sin(elapsed/6)*.22).toFixed(2)+' <small>m</small>';
- $("proximity").textContent="CLEAR";$("signal").innerHTML=(-78+Math.round(Math.sin(elapsed/11)*2))+' <small>dBm</small>';
- setLog(elapsed);
- if(elapsed>=150){
-  clearInterval(timer);$("aircraftStatus").textContent="GROUND STANDBY";$("aircraftTag").textContent="LANDED";$("armState").textContent="DISARMED";$("flightMode").textContent="STABILIZE";$("aircraftIndicator").style.background="#efad58";
-  $("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>';
- }
+ $("locationList").innerHTML=registerIndices.length?registerIndices.map((targetIndex,rowIndex)=>{const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":t.name.replace("Running Ground · ","SCATTERED · ").toUpperCase();return '<div class="location-item" data-target-index="'+targetIndex+'"><div class="loc-number">'+(targetIndex===0?"07":String(rowIndex).padStart(2,"0"))+'</div><div><div class="loc-name">'+title+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>'}).join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
+ $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';$("temp").innerHTML=(28.6+Math.sin(elapsed/17)*.5).toFixed(1)+' <small>°C</small>';$("humidity").innerHTML=(64.2+Math.sin(elapsed/14)*.8).toFixed(1)+' <small>%</small>';$("pressure").innerHTML=(18420+Math.round(Math.sin(elapsed/8)*46)).toLocaleString("en-IN")+' <small>CT</small>';$("range").innerHTML=(4.82+Math.sin(elapsed/6)*.22).toFixed(2)+' <small>m</small>';$("proximity").textContent="CLEAR";$("signal").innerHTML=(-78+Math.round(Math.sin(elapsed/11)*2))+' <small>dBm</small>';setLog(elapsed);
+ if(elapsed>=150){clearInterval(timer);$("aircraftStatus").textContent="GROUND STANDBY";$("aircraftTag").textContent="LANDED";$("armState").textContent="DISARMED";$("flightMode").textContent="STABILIZE";$("aircraftIndicator").style.background="#efad58";$("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>'}
 }
-map.on("style.load",()=>{
- map.addSource("resq-route",{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:[[home[1],home[0]],[home[1],home[0]]]},properties:{}}});
- map.addSource("resq-plan",{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:route.map(p=>[p[1],p[0]])},properties:{}}});
- map.addLayer({id:"resq-plan-line",type:"line",source:"resq-plan",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#b9853e","line-width":2,"line-opacity":0.28,"line-dasharray":[1,3]}});
- map.addLayer({id:"resq-route-glow",type:"line",source:"resq-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e49b43","line-width":8,"line-opacity":0.20,"line-blur":2}});
- map.addLayer({id:"resq-route-line",type:"line",source:"resq-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e49b43","line-width":3,"line-opacity":0.95,"line-dasharray":[2,1.5]}});
- if(!routeVisible)["resq-plan-line","resq-route-glow","resq-route-line"].forEach(id=>map.setLayoutProperty(id,"visibility","none"));
- aircraftMarker=new maplibregl.Marker({element:makeAircraftElement(),anchor:"center"}).setLngLat([home[1],home[0]]).addTo(map);
- map.setPitch(38);map.setBearing(-12);
- renderLocations(0);
- timer=setInterval(tick,250);
-});
-$("recenter").addEventListener("click",()=>map.jumpTo({center:home,zoom:18.35,pitch:38,bearing:-12}));
-$("toggleRoute").addEventListener("click",()=>{
- routeVisible=!routeVisible;
- ["resq-plan-line","resq-route-glow","resq-route-line"].forEach(id=>{if(map.getLayer(id))map.setLayoutProperty(id,"visibility",routeVisible?"visible":"none")});
- $("toggleRoute").classList.toggle("active",routeVisible);
-});
-$("togglePeople").addEventListener("click",()=>{
- peopleVisible=!peopleVisible;
- targetMarkers.forEach(marker=>{marker.getElement().style.display=peopleVisible?"grid":"none"});
- $("togglePeople").classList.toggle("active",peopleVisible);
-});
-$("locationList").addEventListener("click",event=>{
- const row=event.target.closest("[data-target-index]");
- if(!row)return;
- const marker=markerByIndex[Number(row.dataset.targetIndex)];
- if(marker)marker.togglePopup();
-});
+function refreshMap(){setAircraft(home);renderRoute(home,0);if(lastCount)renderLocations(lastCount)}
+$("recenter").addEventListener("click",()=>{refreshMap();});
 $("googleMaps").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84245,80.15387,19z","_blank","noopener"));
-window.addEventListener("resize",()=>map.resize());
+$("toggleRoute").addEventListener("click",()=>{routeVisible=!routeVisible;$("plannedRoute").style.display=routeVisible?"block":"none";$("activeRoute").style.display=routeVisible?"block":"none";$("toggleRoute").classList.toggle("active",routeVisible)});
+$("togglePeople").addEventListener("click",()=>{peopleVisible=!peopleVisible;document.querySelectorAll(".survivor-marker").forEach(el=>el.style.display=peopleVisible?"grid":"none");$("togglePeople").classList.toggle("active",peopleVisible)});
+$("locationList").addEventListener("click",event=>{const row=event.target.closest("[data-target-index]");if(!row)return;const marker=markerByIndex[Number(row.dataset.targetIndex)];if(marker)marker.click()});
+mapEl.addEventListener("click",event=>{if(!event.target.closest(".map-marker,.map-popover"))closePopovers()});
+window.addEventListener("resize",()=>{refreshMap()});
+function start(){setAircraft(home);renderRoute(home,0);timer=setInterval(tick,250)}
+$("satelliteBase").addEventListener("load",()=>{$("satelliteBase").dataset.loaded="true"});
+$("satelliteBase").addEventListener("error",()=>{$("satelliteBase").dataset.error="true";$("map").classList.add("map-image-error")});
+start();
 })();
 </script>
 </body>
