@@ -139,6 +139,9 @@ html,body{background:#e9ece7}
 @media(max-width:1200px){.sensor-head-right{gap:6px}.feed-badge,.health-chip{font-size:6px}.mode-select{min-width:122px}}
 @media(max-width:930px){.flight-mode-unit{display:none}.system-mode-unit{gap:4px}.sensor-head-right{gap:5px}.feed-badge{display:none}}
 @media(max-width:680px){.topbar{gap:7px;padding-inline:10px}.top-right{gap:6px}.top-right>.status-unit:first-child{display:none}.system-mode-unit{display:flex}.system-mode-unit .micro{font-size:6px}.mode-select{min-width:110px;max-width:116px;padding:6px 18px 6px 6px;font-size:6px}.sensor-head{height:auto;min-height:38px;padding:7px 9px;align-items:flex-start;gap:5px}.sensor-head-right{flex-wrap:wrap;justify-content:flex-end}.health-chip{font-size:5.5px}.sensor-dock{min-height:0}}
+
+.survivor-group-dot{width:11px;height:11px;padding:0;border:1.5px solid #fff;background:#d94652;border-radius:50%;box-shadow:0 0 0 4px #db485238,0 0 12px #f26b72a8;z-index:6}
+.survivor-group-dot:after{content:"";position:absolute;inset:-4px;border:1px solid #ff858b;border-radius:50%;animation:individualPulse 2.1s ease-out infinite;pointer-events:none}
 </style>
 </head>
 <body>
@@ -314,17 +317,20 @@ function renderLocations(count){
  markerByIndex={};
  closePopovers();
  if(count>=5){
-  const el=document.createElement("button");
-  el.type="button";
-  el.className="map-marker survivor-cluster survivor-marker";
-  el.setAttribute("aria-label","Five survivors at group location");
-  el.innerHTML='<span class="cluster-count">05</span><i class="cluster-dot d1"></i><i class="cluster-dot d2"></i><i class="cluster-dot d3"></i><i class="cluster-dot d4"></i><i class="cluster-dot d5"></i>';
-  el.style.display=peopleVisible?"grid":"none";
-  const p=project(groupTarget.p);
-  el.style.left=p.x+"px";el.style.top=p.y+"px";
-  $("mapMarkers").appendChild(el);
-  attachPopup(el,"GROUP LOCATION · 05 PEOPLE","Five survivors detected at one position",groupTarget.p);
-  markerByIndex[0]=el;
+  const offsets=[[-7,-4],[0,-8],[7,-4],[-4,6],[5,6]];
+  offsets.forEach((offset,index)=>{
+   const el=document.createElement("button");
+   el.type="button";
+   el.className="map-marker survivor-group-dot survivor-marker";
+   el.setAttribute("aria-label","Person "+(index+1)+" of 5 at the group location");
+   el.title="Person "+(index+1)+" · Group location";
+   const p=project(groupTarget.p);
+   el.style.left=p.x+"px";el.style.top=p.y+"px";
+   el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
+   $("mapMarkers").appendChild(el);
+   attachPopup(el,"GROUP LOCATION · PERSON "+(index+1)+" OF 05","One of five people detected at this shared position",groupTarget.p);
+   if(index===0)markerByIndex[0]=el;
+  });
  }
  if(count>=9){
   scatteredTargets.forEach((target,index)=>{
