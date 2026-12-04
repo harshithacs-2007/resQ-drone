@@ -443,7 +443,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 #mapBaseImage{width:1402px;height:891px;image-rendering:auto;object-fit:fill}
 #mapOverlay{width:1402px!important;height:891px!important}
 #mapMarkers{width:1402px!important;height:891px!important}
-.control-room{position:absolute;z-index:22;inset:68px 14px 116px;display:grid;grid-template-columns:minmax(220px,248px) minmax(0,1fr) minmax(235px,270px);grid-template-rows:94px 144px minmax(122px,1fr);gap:9px;min-width:0;pointer-events:none}
+.control-room{position:absolute;z-index:22;inset:68px 14px 12px;display:grid;grid-template-columns:minmax(220px,248px) minmax(0,1fr) minmax(235px,270px);grid-template-rows:94px 144px minmax(122px,1fr);gap:9px;min-width:0;pointer-events:none}
 .control-room>.panel,.control-room>.sensor-dock{min-width:0;pointer-events:auto}
 .panel,.sensor-dock{position:relative;overflow:hidden;border:1px solid rgba(151,210,190,.19);border-radius:5px;background:linear-gradient(135deg,rgba(5,27,25,.82),rgba(4,22,23,.68));box-shadow:0 10px 32px rgba(0,11,10,.17),inset 0 1px 0 rgba(220,255,233,.065);backdrop-filter:blur(11px) saturate(135%);-webkit-backdrop-filter:blur(11px) saturate(135%)}
 .panel:before,.sensor-dock:before{content:"";position:absolute;z-index:2;left:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(104,216,192,.72),rgba(104,216,192,.06) 58%,transparent);pointer-events:none}
@@ -489,7 +489,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 .loc-number{width:17px;height:17px;border-radius:50%;font:6px var(--mono);background:rgba(255,91,100,.12);border:1px solid rgba(255,117,123,.38);color:#ffb6b7}
 .loc-name{font:500 7px var(--sans);color:#e8f5eb}
 .loc-coord{font:400 5.5px var(--mono);color:#90aea0}.loc-state{font:500 6px var(--mono);color:#b8e77d}
-.sensor-dock{position:absolute;left:14px;right:14px;bottom:12px;z-index:25;width:auto;height:92px;min-height:92px;grid-column:auto;grid-row:auto;border-radius:5px;background:linear-gradient(100deg,rgba(4,23,23,.87),rgba(5,27,25,.81) 48%,rgba(3,19,21,.88));border-color:rgba(141,202,177,.2)}
+.sensor-dock{position:absolute;left:14px;right:14px;bottom:0;z-index:25;width:auto;height:92px;min-height:92px;grid-column:auto;grid-row:auto;border-radius:5px;background:linear-gradient(100deg,rgba(4,23,23,.87),rgba(5,27,25,.81) 48%,rgba(3,19,21,.88));border-color:rgba(141,202,177,.2)}
 .sensor-head{height:27px;min-height:27px;padding:0 11px;background:linear-gradient(90deg,rgba(102,214,183,.09),transparent 62%)}
 .sensor-head-left{display:flex;gap:9px;align-items:center}.sensor-head-right{gap:9px}
 .feed-badge{border-color:rgba(112,214,187,.22);border-radius:2px;background:rgba(75,197,164,.07);color:#a8ecd4;font:500 5.8px var(--mono)}
@@ -504,7 +504,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 .map-context{position:absolute;z-index:30;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
 .map-action{height:25px;padding:0 10px;border:1px solid rgba(110,202,174,.26);border-radius:3px;background:rgba(4,24,23,.76);color:#c2e9d2;font:500 6px var(--mono);letter-spacing:.09em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,10,9,.12)}
 .map-action:hover,.map-action.active{background:rgba(5,37,31,.89);color:#e6f5d4;border-color:rgba(184,231,125,.43)}
-.map-key{position:absolute;z-index:30;left:50%;right:auto;bottom:103px;transform:translateX(-50%);display:flex;gap:13px;padding:6px 10px;border:1px solid rgba(132,198,174,.17);border-radius:3px;background:rgba(4,23,23,.72);color:#d4e8d9;box-shadow:0 5px 18px rgba(0,9,8,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+.map-key{position:absolute;z-index:30;left:50%;right:auto;bottom:118px;transform:translateX(-50%);display:flex;gap:13px;padding:6px 10px;border:1px solid rgba(132,198,174,.17);border-radius:3px;background:rgba(4,23,23,.72);color:#d4e8d9;box-shadow:0 5px 18px rgba(0,9,8,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
 .key-item{font:400 5.8px var(--mono);letter-spacing:.06em}.key-dot{background:#ff626b;box-shadow:0 0 0 3px rgba(255,98,107,.16)}
 .key-aircraft{background:#e8b968;border-color:#e8b968}.key-line{border-top-color:#a7e1c2}
 .aircraft-pin{border-color:#f2c778;background:radial-gradient(circle,#17362e 0 46%,#071a18 48%);color:#f6d28d;box-shadow:0 0 0 5px rgba(231,180,93,.23),0 0 19px rgba(231,180,93,.45)}
@@ -514,7 +514,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 .map-popover{background:rgba(4,24,22,.96);border:1px solid rgba(231,180,93,.5);border-radius:3px;box-shadow:0 10px 25px rgba(0,0,0,.22);backdrop-filter:blur(10px)}
 .map-popover strong{color:#edc278}.map-popover small{color:#c2d8c9}
 @media(max-width:1120px){
- .control-room{grid-template-columns:minmax(200px,220px) minmax(0,1fr) minmax(210px,230px);inset:66px 10px 114px;gap:7px}
+ .control-room{grid-template-columns:minmax(200px,220px) minmax(0,1fr) minmax(210px,230px);inset:66px 10px 12px;gap:7px}
  .sensor-dock{left:10px;right:10px}.sensor{padding-inline:6px}.sensor-value{font-size:14px}
  .topbar{padding-inline:14px}.top-right{gap:11px}
  .feed-badge,.health-chip{font-size:5.2px}
@@ -554,13 +554,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 }
 @media(max-height:760px) and (min-width:761px){
  .topbar{height:49px;min-height:49px}
- .control-room{inset:60px 12px 101px;grid-template-rows:82px 126px minmax(116px,1fr);gap:7px}
+ .control-room{inset:60px 12px 12px;grid-template-rows:82px 126px minmax(116px,1fr);gap:7px}
  .aircraft-card,.people-panel{height:82px;min-height:82px}
  .right-flight,.location-panel{height:126px;min-height:126px}
  .sensor-dock{height:83px;min-height:83px;bottom:10px}
  .sensor-head{height:23px;min-height:23px}.sensor-grid{height:calc(100% - 23px)}
  .sensor{padding-top:4px;padding-bottom:4px}
- .map-key{bottom:94px}
+ .map-key{bottom:107px}
 }
 @media(prefers-reduced-motion:reduce){
  .survivor-launch-dot,.survivor-launch-dot:after,.aircraft-pin,.aircraft-pin:after{animation:none}
