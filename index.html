@@ -255,14 +255,18 @@ async function initRoadOverlay(){
   const response=await fetch("https://tiles.openfreemap.org/styles/liberty");
   if(!response.ok)throw new Error("Road style request failed: "+response.status);
   const style=await response.json();
-  const roadLayers=style.layers.filter(layer=>layer.type==="line"&&/^(road_|tunnel_|bridge_|waterway_|boundary_|aeroway_)/.test(layer.id));
+  const roadLayers=style.layers.filter(layer=>
+   (layer.type==="line"&&/^(road_|tunnel_|bridge_|waterway_|boundary_|aeroway_)/.test(layer.id))||
+   (layer.type==="fill"&&["park","landuse_residential","landcover_wood","landcover_grass","landuse_pitch","landuse_school","water","building","aeroway_fill"].includes(layer.id))||
+   layer.type==="background"
+  );
   if(!roadLayers.length)throw new Error("No road geometry layers were available");
   const pedestrianIndex=roadLayers.findIndex(layer=>layer.id==="road_path_pedestrian");
   if(pedestrianIndex>=0){
    const path=roadLayers[pedestrianIndex];
    roadLayers.splice(pedestrianIndex,0,{
     ...path,id:"road_path_pedestrian_outline",
-    paint:{...path.paint,"line-color":"rgba(10,19,24,0.88)","line-width":["interpolate",["linear"],["zoom"],14,3,18,8,20,12],"line-opacity":0.92}
+    paint:{...path.paint,"line-color":"rgba(10,19,24,0.88)","line-width":["interpolate",["linear"],["zoom"],14,3.5,18,9,20,13],"line-opacity":0.94}
    });
   }
   style.layers=roadLayers;
@@ -270,14 +274,31 @@ async function initRoadOverlay(){
   delete style.glyphs;
   delete style.sprite;
   style.layers.forEach(layer=>{
+   if(layer.type==="background"){
+    layer.paint={...layer.paint,"background-color":"#eaf0e8","background-opacity":0.18};
+    return;
+   }
+   if(layer.type==="fill"){
+    const fillColors={park:"#a8d1a0",landuse_residential:"#e0e5df",landcover_wood:"#8fbd86",landcover_grass:"#bed7a9",landuse_pitch:"#b4c9a9",landuse_school:"#c7d4df",water:"#82b9dd",building:"#f3f4ef",aeroway_fill:"#d6d9d4"};
+    const fillOpacity={water:0.34,building:0.24,park:0.22,landcover_wood:0.20,landcover_grass:0.18,landuse_pitch:0.22,landuse_school:0.16,landuse_residential:0.14,aeroway_fill:0.16};
+    layer.paint={...layer.paint,"fill-color":fillColors[layer.id],"fill-opacity":fillOpacity[layer.id]??0.16,"fill-outline-color":"rgba(245,248,242,0.42)"};
+    return;
+   }
    const casing=layer.id.includes("casing")||layer.id==="road_path_pedestrian_outline";
    const pedestrian=layer.id.includes("path_pedestrian");
    const water=layer.id.startsWith("waterway_");
+   const width=layer.paint["line-width"];
    layer.paint={
     ...layer.paint,
     "line-color":casing?"rgba(10,19,24,0.88)":pedestrian?"rgba(255,255,255,0.99)":water?"rgba(104,190,235,0.92)":"rgba(250,252,250,0.98)",
     "line-opacity":casing?0.94:0.99
    };
+   if(Array.isArray(width)&&width[0]==="interpolate"&&Array.isArray(width[2])&&width[2][0]==="zoom"){
+    const scaled=width.slice();
+    const factor=casing?1.15:pedestrian?1.3:1.1;
+    for(let i=4;i<scaled.length;i+=2)if(typeof scaled[i]==="number")scaled[i]*=factor;
+    layer.paint["line-width"]=scaled;
+   }
   });
   roadMap=new maplibregl.Map({
    container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:roadOverlayZoom(),
