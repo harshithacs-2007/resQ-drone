@@ -515,19 +515,20 @@ const sensorNotes={
  air:"CAMS MODEL · PM2.5 / PM10",
  temp:"AREA MODEL · AMBIENT",
  humidity:"AREA MODEL · RELATIVE",
- pressure:"SEA-LEVEL · AREA MODEL",
+ pressure:"LOCAL PRESSURE · AREA MODEL",
  range:"TFMINI V2 · SIMULATED",
  proximity:"IR SENSOR · SIMULATED",
  signal:"LoRa · LINK MODEL"
 };
 const areaConditions={
- temperature:25.1,humidity:78,pressure:1010.7,aqi:66,pm25:18.5,pm10:34.0,
- windSpeed:10.0,windDirection:42,windGust:14.0,time:"2026-12-04T22:20",status:"cached"
+ temperature:24.6,humidity:85,pressure:1012.6,aqi:72,pm25:29.1,pm10:33.1,
+ windSpeed:7.6,windDirection:19,windGust:15.5,time:"2026-12-04T23:00",status:"cached"
 };
 let areaFetchBusy=false;
 let areaLastFetch=0;
 function areaTimeLabel(value){
- const date=new Date(value);
+ const source=typeof value==="string"&&/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(value)?value:value+"+05:30";
+ const date=new Date(source);
  return Number.isNaN(date.getTime())?"CACHED":new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}).format(date)+" IST";
 }
 function windCardinal(degrees){
@@ -556,7 +557,7 @@ async function loadAreaConditions(force=false){
  const now=Date.now();
  if(!force&&now-areaLastFetch<5*60*1000)return;
  areaFetchBusy=true;areaLastFetch=now;
- const weatherUrl="https://api.open-meteo.com/v1/forecast?latitude=12.84245&longitude=80.15387&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation&timezone=Asia%2FKolkata";
+ const weatherUrl="https://api.open-meteo.com/v1/forecast?latitude=12.84245&longitude=80.15387&current=temperature_2m,relative_humidity_2m,surface_pressure,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation&timezone=Asia%2FKolkata";
  const airUrl="https://air-quality-api.open-meteo.com/v1/air-quality?latitude=12.84245&longitude=80.15387&current=us_aqi,pm2_5,pm10&timezone=Asia%2FKolkata";
  const request=async url=>{
   const controller=new AbortController();
@@ -576,7 +577,7 @@ async function loadAreaConditions(force=false){
    const v=weather.current;
    if(Number.isFinite(v.temperature_2m))areaConditions.temperature=v.temperature_2m;
    if(Number.isFinite(v.relative_humidity_2m))areaConditions.humidity=v.relative_humidity_2m;
-   if(Number.isFinite(v.pressure_msl))areaConditions.pressure=v.pressure_msl;
+   if(Number.isFinite(v.surface_pressure))areaConditions.pressure=v.surface_pressure;else if(Number.isFinite(v.pressure_msl))areaConditions.pressure=v.pressure_msl;
    if(Number.isFinite(v.wind_speed_10m))areaConditions.windSpeed=v.wind_speed_10m;
    if(Number.isFinite(v.wind_direction_10m))areaConditions.windDirection=v.wind_direction_10m;
    if(Number.isFinite(v.wind_gusts_10m))areaConditions.windGust=v.wind_gusts_10m;
@@ -588,7 +589,7 @@ async function loadAreaConditions(force=false){
    if(Number.isFinite(v.us_aqi))areaConditions.aqi=v.us_aqi;
    if(Number.isFinite(v.pm2_5))areaConditions.pm25=v.pm2_5;
    if(Number.isFinite(v.pm10))areaConditions.pm10=v.pm10;
-   if(v.time)areaConditions.time=v.time;
+   if(v.time&&(!areaConditions.time||v.time>areaConditions.time))areaConditions.time=v.time;
    received++;
   }
   areaConditions.status=received===2?"live":received===1?"partial":"cached";
