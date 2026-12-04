@@ -17,7 +17,7 @@
 .panel-head{height:37px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.panel-title{font:8px var(--mono);letter-spacing:.14em;color:#dce5e7}.panel-sub{font:7px var(--mono);color:var(--dim);letter-spacing:.07em}.pill{font:7px var(--mono);letter-spacing:.09em;padding:4px 7px;border:1px solid #91d3a43d;color:var(--green);background:#91d3a410;border-radius:2px}
 .aircraft-card{flex:0 0 120px}.aircraft-main{padding:12px;display:grid;grid-template-columns:73px 1fr;gap:11px}.drone-graphic{height:70px;display:grid;place-items:center;background:#1a2a31;border:1px solid var(--line);border-radius:3px}.drone-graphic svg{width:64px;height:52px;stroke:#c8d4d6;fill:none;stroke-width:1.2}.aircraft-name{font-size:11px;font-weight:700}.aircraft-sub{font:7px var(--mono);color:var(--muted);margin-top:4px}.specs{display:grid;gap:6px;margin-top:9px}.spec{display:flex;justify-content:space-between;font:7px var(--mono);color:#aebdc1}.spec b{font-weight:400;color:#e7eeee}
 .mini-panel{flex:0 0 105px}.mini-grid{padding:11px 12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mini-read{padding:8px;background:#07111670;border:1px solid var(--line);border-radius:3px}.mini-read strong{display:block;font:17px var(--mono);margin-top:5px;color:#f0f5f5}.mini-read small{font:7px var(--mono);color:var(--muted)}
-.people-panel{flex:0 0 155px}.people-body{padding:12px}.people-total{display:flex;align-items:flex-end;justify-content:space-between}.people-total strong{font:31px/.95 var(--mono);letter-spacing:-2px}.people-total strong small{font:9px var(--mono);color:var(--muted);letter-spacing:0}.people-caption{font:7px var(--mono);letter-spacing:.12em;color:var(--muted);margin-top:6px}.people-breakdown{display:grid;gap:8px;margin-top:12px}.people-line{display:flex;justify-content:space-between;font:7px var(--mono);color:#bdc9cb}.people-line b{font-weight:400;color:var(--amber)}
+.people-panel{flex:0 0 122px}.people-body{padding:12px}.people-total{display:flex;align-items:flex-end;justify-content:space-between}.people-total strong{font:31px/.95 var(--mono);letter-spacing:-2px}.people-total strong small{font:9px var(--mono);color:var(--muted);letter-spacing:0}.people-caption{font:7px var(--mono);letter-spacing:.12em;color:var(--muted);margin-top:6px}
 .navigation-panel{flex:0 0 133px}.nav-body{padding:12px;display:grid;grid-template-columns:100px 1fr;gap:13px;align-items:center}.compass{height:100px;width:100px;border:1px solid #8fa4aa55;border-radius:50%;position:relative;background:repeating-conic-gradient(from 0deg,#c1d0d422 0deg 1deg,transparent 1deg 15deg)}.compass:before{content:"";position:absolute;inset:13px;border:1px solid #a9bec233;border-radius:50%}.needle{position:absolute;left:50%;top:14px;width:2px;height:36px;background:linear-gradient(var(--red) 0 50%,#d8e2e4 50%);transform-origin:bottom;transform:translateX(-50%) rotate(0deg)}.compass-center{position:absolute;left:50%;top:50%;width:7px;height:7px;background:#edf4f4;border-radius:50%;transform:translate(-50%,-50%)}.direction{position:absolute;font:7px var(--mono);color:#d5e0e1}.direction.n{top:4px;left:50%;transform:translateX(-50%);color:var(--red)}.direction.e{right:5px;top:50%;transform:translateY(-50%)}.direction.s{bottom:4px;left:50%;transform:translateX(-50%)}.direction.w{left:5px;top:50%;transform:translateY(-50%)}.nav-values{display:grid;gap:12px}.nav-value{font:15px var(--mono);color:#edf2f3;margin-top:4px}.nav-value small{font-size:8px;color:var(--muted)}
 .log-panel{flex:1;min-height:90px}.log-list{padding:3px 12px}.log-item{display:grid;grid-template-columns:7px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.log-item:last-child{border:0}.log-dot{width:6px;height:6px;border-radius:50%;background:var(--green);margin-top:4px}.log-dot.alert{background:var(--amber)}.log-copy{font-size:8px;line-height:1.4;color:#e0e8e9}.log-copy small{display:block;font:7px var(--mono);color:var(--dim);margin-top:3px}
 .right-flight{flex:0 0 145px}.flight-grid{padding:11px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.flight-read{padding:9px;background:#07111670;border:1px solid var(--line);min-height:55px}.flight-read strong{display:block;font:18px var(--mono);margin-top:5px}.flight-read strong small{font:8px var(--mono);color:var(--muted)}.flight-read .micro{font-size:6px}.battery-track{height:3px;background:#34434a;margin-top:7px}.battery-track i{height:100%;display:block;width:96%;background:var(--green)}
@@ -48,7 +48,7 @@ html,body{background:#e9ece7}
 .mini-panel{flex-basis:104px}
 .mini-grid{padding:10px 12px}
 .mini-read,.flight-read{border-radius:5px;background:rgba(2,9,12,.32);border-color:rgba(203,220,217,.13)}
-.people-panel{flex-basis:148px}
+.people-panel{flex-basis:122px}
 .people-total strong{font-size:34px}
 .navigation-panel{flex-basis:126px}
 .compass{background:repeating-conic-gradient(from 0deg,#d2dfdc20 0deg 1deg,transparent 1deg 15deg)}
@@ -78,8 +78,8 @@ html,body{background:#e9ece7}
 .aircraft-pin:after{content:"";position:absolute;inset:-7px;border:1px solid #eab56c80;border-radius:50%;animation:aircraftRing 2.4s ease-out infinite}
 @keyframes aircraftRing{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.5);opacity:0}}
 .survivor-pin{width:25px;height:25px;border:2px solid #fff;background:#bd3e49;font-size:7px;box-shadow:0 0 0 4px #c83e4930,0 3px 12px #1117;position:relative;isolation:isolate}
-.survivor-pin:after{content:"";position:absolute;inset:-5px;border:1px solid #d94f59;border-radius:50%;animation:individualPulse 2.1s ease-out infinite;pointer-events:none;z-index:-1}
-@keyframes individualPulse{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+.survivor-pin:after{content:"";position:absolute;inset:-5px;border:1px solid #d94f59;border-radius:50%;animation:detectionPulse 2.1s ease-out infinite;pointer-events:none;z-index:-1}
+@keyframes detectionPulse{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.7);opacity:0}}
 .survivor-cluster{width:48px;height:48px;font-size:12px;border-width:2px;box-shadow:0 0 0 8px #e75c6530,0 0 28px #e75c6570}
 .maplibregl-popup-content{border-radius:7px!important;border-color:#d7ad6c!important;box-shadow:0 12px 34px #0b151b55!important}
 .maplibregl-ctrl-bottom-right{right:315px!important;bottom:142px!important}
@@ -140,8 +140,8 @@ html,body{background:#e9ece7}
 @media(max-width:930px){.flight-mode-unit{display:none}.system-mode-unit{gap:4px}.sensor-head-right{gap:5px}.feed-badge{display:none}}
 @media(max-width:680px){.topbar{gap:7px;padding-inline:10px}.top-right{gap:6px}.top-right>.status-unit:first-child{display:none}.system-mode-unit{display:flex}.system-mode-unit .micro{font-size:6px}.mode-select{min-width:110px;max-width:116px;padding:6px 18px 6px 6px;font-size:6px}.sensor-head{height:auto;min-height:38px;padding:7px 9px;align-items:flex-start;gap:5px}.sensor-head-right{flex-wrap:wrap;justify-content:flex-end}.health-chip{font-size:5.5px}.sensor-dock{min-height:0}}
 
-.survivor-group-dot{width:11px;height:11px;padding:0;border:1.5px solid #fff;background:#d94652;border-radius:50%;box-shadow:0 0 0 4px #db485238,0 0 12px #f26b72a8;z-index:6}
-.survivor-group-dot:after{content:"";position:absolute;inset:-4px;border:1px solid #ff858b;border-radius:50%;animation:individualPulse 2.1s ease-out infinite;pointer-events:none}
+.survivor-launch-dot{width:11px;height:11px;padding:0;border:1.5px solid #fff;background:#d94652;border-radius:50%;box-shadow:0 0 0 4px #db485238,0 0 12px #f26b72a8;z-index:6}
+.survivor-launch-dot:after{content:"";position:absolute;inset:-4px;border:1px solid #ff858b;border-radius:50%;animation:detectionPulse 2.1s ease-out infinite;pointer-events:none}
 </style>
 <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 </head>
@@ -176,7 +176,7 @@ html,body{background:#e9ece7}
 <section class="right-stack">
  <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div></div></section>
  <section class="panel navigation-panel"><div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">COMPASS</span></div><div class="nav-body"><div class="compass"><span class="direction n">N</span><span class="direction e">E</span><span class="direction s">S</span><span class="direction w">W</span><i class="needle" id="needle"></i><i class="compass-center"></i></div><div class="nav-values"><div><div class="micro">HEADING</div><div class="nav-value" id="heading">000<small>°</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="nav-value" id="homeDistance">0<small> m</small></div></div></div></div></section>
- <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00</strong><div class="people-caption">PEOPLE DETECTED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">00 DETECTED</b></div></div></div></section>
+ <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00</strong><div class="people-caption">PEOPLE DETECTED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div></div></section>
  <section class="panel location-panel"><div class="panel-head"><span class="panel-title">DETECTED POSITIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SCAN IN PROGRESS<small>TARGET ACQUISITION</small></div></div></div></section>
 </section>
 <section class="sensor-dock">
@@ -207,7 +207,7 @@ const $=id=>document.getElementById(id);
 const home=[12.84245,80.15387];
 const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
-const groupTarget={p:[12.84248,80.15386],name:"Group position"};
+const launchTarget={p:[12.84248,80.15386],name:"Launch area"};
 const scatteredTargets=[
  {p:[12.84270,80.15386],name:"North pathway",foundAt:78,zone:"PATHWAY"},
  {p:[12.84249,80.15410],name:"East pathway",foundAt:83,zone:"PATHWAY"},
@@ -392,14 +392,14 @@ function renderLocations(count,now=elapsed){
   offsets.forEach((offset,index)=>{
    const el=document.createElement("button");
    el.type="button";
-   el.className="map-marker survivor-group-dot survivor-marker";
+   el.className="map-marker survivor-launch-dot survivor-marker";
    el.setAttribute("aria-label","Detected person "+(index+1)+" at the launch area");
    el.title="Person "+(index+1)+" · Launch area";
-   const p=project(groupTarget.p);
+   const p=project(launchTarget.p);
    el.style.left=p.x+"px";el.style.top=p.y+"px";
    el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
    $("mapMarkers").appendChild(el);
-   attachPopup(el,"PERSON "+String(index+1).padStart(2,"0"),"Person detected",groupTarget.p);
+   attachPopup(el,"PERSON "+String(index+1).padStart(2,"0"),"Person detected",launchTarget.p);
    markerByIndex[index]=el;
   });
  }
@@ -504,21 +504,19 @@ function tick(now){
   }
  }
 
- const groupFound=elapsed>=60;
- const detectedIndividuals=scatteredTargets.filter(target=>elapsed>=target.foundAt);
- const count=groupFound?5+detectedIndividuals.length:0;
+ const launchTargetsFound=elapsed>=60;
+ const additionalDetections=scatteredTargets.filter(target=>elapsed>=target.foundAt);
+ const count=launchTargetsFound?5+additionalDetections.length:0;
  if(count!==lastCount){renderLocations(count,elapsed);lastCount=count}
  $("togglePeople").textContent="PEOPLE DETECTED · "+String(count).padStart(2,"0");
  $("peopleCount").textContent=String(count).padStart(2,"0");
- $("peopleStatus").textContent=count===0?"SCANNING":count===5?"GROUP LOCATED":"DETECTIONS ACTIVE";
- $("groupCount").textContent=groupFound?"05 CONFIRMED":"NOT DETECTED";
- $("individualCount").textContent=String(detectedIndividuals.length).padStart(2,"0")+" DETECTED";
+ $("peopleStatus").textContent=count===0?"SCANNING":"DETECTIONS ACTIVE";
  $("locationStatus").textContent=count===0?"SEARCHING":String(count)+" POSITIONS LOGGED";
 
- const registerRows=groupFound
+ const registerRows=launchTargetsFound
   ?[
-    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:groupTarget.p,zone:"LAUNCH AREA"})),
-    ...detectedIndividuals.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
+    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:launchTarget.p,zone:"LAUNCH AREA"})),
+    ...additionalDetections.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
    ]
   :[];
  $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">'+row.zone+' · '+row.coord[0].toFixed(5)+' N · '+row.coord[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
