@@ -304,6 +304,26 @@ html,body{width:100%;height:100%;overflow:hidden;background:#eeeae0;color:#18242
 /* Explicit resQ brand contrast */
 .topbar .wordmark{color:#f4eee1!important}
 .topbar .wordmark span{color:#f2b84b!important}
+
+/* RESQ · dark glass command surface */
+.app{background:#07151b}
+.control-layout{position:relative;isolation:isolate;background:radial-gradient(ellipse at 15% 82%,rgba(8,112,101,.19),transparent 42%),radial-gradient(ellipse at 86% 70%,rgba(28,86,111,.17),transparent 38%),linear-gradient(145deg,#07151b 0%,#0a1b22 54%,#07151b 100%)}
+.topbar{background:rgba(6,15,20,.86);border-bottom:1px solid rgba(232,191,111,.28);box-shadow:0 8px 26px rgba(1,8,12,.3),inset 0 -1px rgba(255,255,255,.035);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%)}
+.panel,.sensor-dock{background:linear-gradient(145deg,rgba(20,43,50,.78),rgba(5,15,21,.74));border:1px solid rgba(176,220,216,.2);box-shadow:0 14px 34px rgba(0,7,11,.32),inset 0 1px 0 rgba(235,255,250,.13),inset 0 -1px 0 rgba(0,0,0,.2);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%)}
+.panel-head,.sensor-head{background:linear-gradient(90deg,rgba(107,205,190,.075),rgba(107,205,190,.015) 55%,transparent);border-bottom-color:rgba(190,228,220,.14)}
+.flight-read,.mini-read{background:rgba(2,11,16,.38);border-color:rgba(186,223,218,.16);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.panel-title{color:#e9f4f1}.panel-sub,.micro{color:#9fb7bc}.spec{color:#c1d2d3}.spec b,.mission-value,.status-unit strong{color:#f2f5ed}.log-copy{color:#e4efed}.log-copy small,.loc-coord,.sensor-note{color:#98afb2}.sensor-label{color:#bfd0d0}.sensor-value{color:#f4f4ed}.people-caption{color:#b5c9c8}.health-chip{color:#c6d8d6}.health-chip b{color:#f0f4ee}
+.map-stage{border-color:rgba(236,242,231,.32);box-shadow:0 12px 32px rgba(0,7,11,.28)}
+.map-key{background:rgba(7,20,25,.78);color:#eaf3ee;border-color:rgba(207,230,222,.22);box-shadow:0 8px 22px rgba(1,8,12,.25),inset 0 1px rgba(255,255,255,.11);backdrop-filter:blur(12px) saturate(155%);-webkit-backdrop-filter:blur(12px) saturate(155%)}
+.map-action{background:rgba(7,20,25,.8);color:#f0c77f;border-color:rgba(222,190,126,.38);box-shadow:0 6px 18px rgba(1,8,12,.18),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(12px) saturate(155%);-webkit-backdrop-filter:blur(12px) saturate(155%)}
+.map-action:hover,.map-action.active{background:rgba(15,37,42,.92);color:#fff1c8;border-color:#d9ad5f}
+.key-dot{background:#ff5965;box-shadow:0 0 0 3px rgba(255,89,101,.2),0 0 12px rgba(255,89,101,.42)}.key-line{border-top-color:#e2b35f}.planned-route{stroke:#d0b16e;stroke-width:2;stroke-dasharray:4 7;opacity:.66}.active-route{stroke:#d8a94f;stroke-width:2.8;filter:drop-shadow(0 0 4px rgba(216,169,79,.4))}
+.survivor-launch-dot{width:12px;height:12px;padding:0;border:1.6px solid rgba(255,246,242,.98);background:#f04452;border-radius:50%;box-shadow:0 0 0 4px rgba(240,68,82,.18),0 0 14px rgba(240,68,82,.66);animation:survivorSignal 1.9s ease-in-out infinite}
+.survivor-launch-dot:after{content:"";position:absolute;inset:-5px;border:1px solid rgba(255,105,114,.92);border-radius:50%;animation:detectionPulse 2s ease-out infinite;pointer-events:none}
+@keyframes survivorSignal{0%,100%{box-shadow:0 0 0 3px rgba(240,68,82,.16),0 0 10px rgba(240,68,82,.42)}50%{box-shadow:0 0 0 6px rgba(240,68,82,.12),0 0 18px rgba(240,68,82,.72)}}
+.map-popover{background:rgba(8,22,28,.92);border-color:rgba(220,177,102,.6);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,8,12,.34),inset 0 1px rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.survivor-launch-dot,.survivor-launch-dot:after{animation:none}.survivor-launch-dot:after{opacity:.5}}
+@media (prefers-reduced-transparency:reduce){.panel,.sensor-dock,.topbar,.map-key,.map-action{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,17,22,.96)}}
 </style>
 <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 </head>
@@ -367,19 +387,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#eeeae0;color:#18242
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
-const home=[12.84245,80.15387];
-const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
-const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
-const launchTarget={p:[12.84248,80.15386],name:"SEARCH AREA",zone:"AREA"};
+const home=[12.84262,80.15550];
+const bounds={west:80.15475,east:80.15625,south:12.84195,north:12.84320};
+const route=[[12.84262,80.15550],[12.84269,80.15556],[12.84272,80.15543],[12.84258,80.15538],[12.84254,80.15555],[12.84265,80.15561],[12.84262,80.15550]];
+const launchTarget={p:[12.84262,80.15550],name:"LOCAL SEARCH AREA",zone:"LOCAL"};
 const scatteredTargets=[
- {p:[12.84270,80.15386],name:"SEARCH AREA",foundAt:78,zone:"AREA"},
- {p:[12.84249,80.15410],name:"SEARCH AREA",foundAt:83,zone:"AREA"},
- {p:[12.84226,80.15382],name:"SEARCH AREA",foundAt:88,zone:"AREA"},
- {p:[12.84234,80.15366],name:"SEARCH AREA",foundAt:93,zone:"AREA"},
- {p:[12.84282,80.15360],name:"SEARCH AREA",foundAt:98,zone:"AREA"},
- {p:[12.84280,80.15418],name:"SEARCH AREA",foundAt:103,zone:"AREA"},
- {p:[12.84216,80.15416],name:"SEARCH AREA",foundAt:108,zone:"AREA"},
- {p:[12.84210,80.15368],name:"SEARCH AREA",foundAt:113,zone:"AREA"}
+ {p:[12.84277,80.15525],name:"LOCAL SEARCH AREA",foundAt:48,zone:"LOCAL"},
+ {p:[12.84288,80.15568],name:"LOCAL SEARCH AREA",foundAt:54,zone:"LOCAL"},
+ {p:[12.84252,80.15589],name:"LOCAL SEARCH AREA",foundAt:60,zone:"LOCAL"},
+ {p:[12.84232,80.15557],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
+ {p:[12.84228,80.15529],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
+ {p:[12.84251,80.15515],name:"LOCAL SEARCH AREA",foundAt:78,zone:"LOCAL"},
+ {p:[12.84285,80.15543],name:"LOCAL SEARCH AREA",foundAt:84,zone:"LOCAL"},
+ {p:[12.84261,80.15575],name:"LOCAL SEARCH AREA",foundAt:90,zone:"LOCAL"},
+ {p:[12.84243,80.15582],name:"LOCAL SEARCH AREA",foundAt:96,zone:"LOCAL"}
 ];
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay");
@@ -412,14 +433,10 @@ async function initRoadOverlay(){
   delete style.sprite;
   style.layers.forEach(layer=>{
    if(layer.type==="symbol"){
-    const groundNames=["running ground","vit running ground","vit chennai running ground","vit cricket ground"];
-    const sportNames=["handball court","basketball court","volleyball court","tennis court","football court","football court pitch","handball field","volleyball court pitch","basketball court pitch"];
+    const groundNames=["running ground","vit running ground","vit chennai running ground"];
     const featureName=["downcase",["coalesce",["get","name_en"],["get","name"],["get","name:en"],["get","name:latin"],""]];
     const hideGround=["!",["match",featureName,groundNames,true,false]];
-    const hideSports=["!",["match",featureName,sportNames,true,false]];
-    const hideSportArea=["!",["match",["get","subclass"],["pitch","track","sports_centre","stadium"],true,false]];
-    const labelFilter=layer.id.startsWith("poi_")?["all",hideGround,hideSports,hideSportArea]:hideGround;
-    layer.filter=layer.filter?["all",layer.filter,labelFilter]:labelFilter;
+    layer.filter=layer.filter?["all",layer.filter,hideGround]:hideGround;
     layer.layout={...layer.layout};
     delete layer.layout["icon-image"];
     layer.paint={...layer.paint,"text-color":"#68746b","text-halo-color":"#f3f1e9","text-halo-width":1.25,"text-opacity":0.82};
@@ -452,7 +469,7 @@ async function initRoadOverlay(){
    }
   });
   roadMap=new maplibregl.Map({
-   container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:18.3,
+   container:"roadMapOverlay",style,center:[home[1],home[0]],zoom:17.45,
    bearing:0,pitch:0,interactive:false,attributionControl:false,fadeDuration:0,
    maxPitch:0,renderWorldCopies:false
   });
@@ -601,18 +618,18 @@ function renderLocations(count,now=elapsed){
  markerByIndex={};
  closePopovers();
  if(count>=5){
-  const offsets=[[-7,-4],[0,-8],[7,-4],[-4,6],[5,6]];
+  const offsets=[[-15,-9],[10,-12],[17,3],[-8,14],[6,19]];
   offsets.forEach((offset,index)=>{
    const el=document.createElement("button");
    el.type="button";
    el.className="map-marker survivor-launch-dot survivor-marker";
-   el.setAttribute("aria-label","Detected person "+(index+1)+" at the launch area");
-   el.title="Person "+(index+1);
+   el.setAttribute("aria-label","Detected person at the launch point");
+   el.title="Detected person";
    const p=project(launchTarget.p);
    el.style.left=p.x+"px";el.style.top=p.y+"px";
    el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
    $("mapMarkers").appendChild(el);
-   attachPopup(el,"PERSON "+String(index+1).padStart(2,"0"),"Person detected",launchTarget.p);
+   attachPopup(el,"DETECTED PERSON","AI detection · launch point",launchTarget.p);
    markerByIndex[index]=el;
   });
  }
@@ -620,30 +637,30 @@ function renderLocations(count,now=elapsed){
   if(now<target.foundAt)return;
   const el=document.createElement("button");
   el.type="button";
-  el.className="map-marker survivor-pin survivor-marker";
-  el.textContent=String(index+6).padStart(2,"0");
-  el.setAttribute("aria-label","Person "+(index+6)+" detected near "+target.name);
-  el.title="Person "+String(index+6).padStart(2,"0")+" · "+target.zone;
+  el.className="map-marker survivor-launch-dot survivor-marker";
+  
+  el.setAttribute("aria-label","Detected person inside the search area");
+  el.title="Detected person";
   el.style.display=peopleVisible?"grid":"none";
   const p=project(target.p);
   el.style.left=p.x+"px";el.style.top=p.y+"px";
   $("mapMarkers").appendChild(el);
-  attachPopup(el,"PERSON "+String(index+6).padStart(2,"0"),"Person detected · "+target.zone,target.p);
+  attachPopup(el,"DETECTED PERSON","Aerial detection · local position",target.p);
   markerByIndex[index+5]=el;
  });
 }
 function setAircraft(p){const q=project(p);aircraft.style.left=q.x+"px";aircraft.style.top=q.y+"px"}
 function setLog(t){
  const events=[
-  {at:0,text:"Aircraft at home position",meta:"FLIGHT CONTROL"},
-  {at:8,text:"Takeoff confirmed",meta:"FLIGHT CONTROL"},
-  {at:20,text:"Autonomous GPS sweep active",meta:"NAVIGATION"},
-  {at:60,text:"05 PERSONS DETECTED",meta:"TARGET ACQUISITION"},
-  {at:78,text:"04 ADDITIONAL PERSONS DETECTED",meta:"TARGET ACQUISITION"},
-  {at:112,text:"Sensor scan complete",meta:"SENSOR TELEMETRY"},
-  {at:125,text:"Return-to-home initiated",meta:"NAVIGATION"},
-  {at:150,text:"Landing confirmed",meta:"FLIGHT CONTROL"}
- ];
+   {at:0,text:"Aircraft at launch position",meta:"FLIGHT CONTROL"},
+   {at:8,text:"Takeoff confirmed",meta:"FLIGHT CONTROL"},
+   {at:18,text:"Hover stabilised · 9.0 m AGL",meta:"FLIGHT CONTROL"},
+   {at:36,text:"05 PERSONS DETECTED AT LAUNCH POINT",meta:"TARGET ACQUISITION"},
+   {at:96,text:"09 ADDITIONAL PERSONS DETECTED",meta:"AERIAL SEARCH"},
+   {at:112,text:"Local scan complete",meta:"SENSOR TELEMETRY"},
+   {at:128,text:"Return-to-home initiated",meta:"NAVIGATION"},
+   {at:150,text:"Landing confirmed",meta:"FLIGHT CONTROL"}
+];
  const shown=events.filter(e=>e.at<=t).slice(-4).reverse();
  $("logList").innerHTML=shown.map(e=>'<div class="log-item"><i class="log-dot"></i><div class="log-copy">'+e.text+'<small>'+e.meta+'</small></div></div>').join("");
  $("logStatus").textContent=t>=150?"COMPLETE":t?"ACTIVE":"READY";
@@ -662,15 +679,15 @@ function bearingBetween(a,b){
 function tick(now){
  elapsed=Math.min(150,(now-missionStartedAt)/1000);
  const airborne=elapsed>=8&&elapsed<150;
- const returning=elapsed>=125;
- const landing=elapsed>=142;
+ const returning=elapsed>=128;
+ const landing=elapsed>=143;
  const progress=Math.max(0,Math.min(1,(elapsed-8)/134))*(route.length-1);
  const idx=Math.min(route.length-2,Math.floor(progress));
  const fraction=Math.max(0,Math.min(1,progress-idx));
  const start=route[idx],end=route[idx+1];
  const pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
- const alt=elapsed<8?0:elapsed<18?5.4*(elapsed-8)/10:elapsed<142?5.4:5.4*Math.max(0,(150-elapsed)/8);
- const speed=!airborne||elapsed>=142?0:returning?0.8:1.65+Math.sin(elapsed/7)*.16;
+ const alt=elapsed<8?0:elapsed<18?9*(elapsed-8)/10:elapsed<143?9:9*Math.max(0,(150-elapsed)/7);
+ const speed=!airborne||elapsed>=143?0:returning?0.35:0.42+Math.sin(elapsed/9)*.07;
  const battery=Math.max(93,97-Math.floor(elapsed/38));
  setAircraft(pos);renderRoute(pos,idx);
 
@@ -707,7 +724,7 @@ function tick(now){
   }
  }
 
- const launchTargetsFound=elapsed>=60;
+ const launchTargetsFound=elapsed>=36;
  const additionalDetections=scatteredTargets.filter(target=>elapsed>=target.foundAt);
  const count=launchTargetsFound?5+additionalDetections.length:0;
  if(count!==lastCount){renderLocations(count,elapsed);lastCount=count}
@@ -722,7 +739,7 @@ function tick(now){
     ...additionalDetections.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
    ]
   :[];
- $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">AREA '+row.zone+'</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
+ $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">LOCAL FIX</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
 
  setLog(elapsed);
  if(elapsed>=150){
@@ -737,7 +754,7 @@ function tick(now){
  }
 }
 function refreshMap(){
- if(roadMapLoaded)roadMap.easeTo({center:[home[1],home[0]],zoom:18.3,bearing:0,pitch:0,duration:250});
+ if(roadMapLoaded)roadMap.easeTo({center:[home[1],home[0]],zoom:17.45,bearing:0,pitch:0,duration:250});
  setAircraft(home);renderRoute(home,0);
  if(lastCount)renderLocations(lastCount,elapsed);
 }
