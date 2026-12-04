@@ -119,7 +119,7 @@ html,body{background:#e9ece7}
  <div id="placeTiles" class="map-tile-layer map-place-layer"></div>
  <svg id="mapOverlay" class="map-overlay" aria-hidden="true"><path id="plannedRoute" class="planned-route"></path><path id="activeRoute" class="active-route"></path></svg>
  <div id="mapMarkers"></div>
- <div id="mapImageStatus" class="map-image-status">LOADING MAP IMAGERY</div>
+ <div id="mapImageStatus" class="map-image-status">LOADING SATELLITE MAP</div>
  <div class="map-imagery-credit">Imagery © Esri, Maxar, Earthstar Geographics · Roads &amp; labels © Esri, HERE, Garmin, OpenStreetMap contributors</div>
 </div><div class="map-shade"></div>
 <div class="app">
@@ -178,7 +178,7 @@ const targets=[
  {p:[12.84220,80.15408],name:"Running Ground · South edge",group:"SCATTERED"},
  {p:[12.84272,80.15408],name:"Running Ground · East edge",group:"SCATTERED"}
 ];
-const tileZoom=20,tileX0=757749,tileY0=486562,tileColumns=9,tileRows=5;
+const tileZoom=19,tileX0=378872,tileY0=243280,tileColumns=9,tileRows=5;
 const tileServices={
  satellite:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/",
  roads:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/",
@@ -193,7 +193,7 @@ function addTileLayer(containerId,service){
   img.src=service+tileZoom+"/"+y+"/"+x;
   if(containerId==="satelliteTiles"){
    img.addEventListener("load",()=>{loadedSatellite++;if(loadedSatellite>=4)$("mapImageStatus").classList.add("hidden")});
-   img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="SATELLITE IMAGERY UNAVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
+   img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="MAP TILES NOT AVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
   }
   layer.appendChild(img);
  }
