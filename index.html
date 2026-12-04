@@ -99,7 +99,7 @@ html,body{background:#e9ece7}
 #roadMapOverlay .maplibregl-canvas-container,#roadMapOverlay .maplibregl-canvas{pointer-events:none!important;background:transparent!important}
 .map-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none}
 .planned-route{fill:none;stroke:#ffd18a;stroke-width:2.1;stroke-dasharray:5 7;opacity:.82;vector-effect:non-scaling-stroke}
-.active-route{fill:none;stroke:#f2ae55;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #f3a846);vector-effect:non-scaling-stroke}
+.active-route{fill:none;stroke:#f2ae55;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #f3a846);vector-effect:non-scaling-stroke}
 #mapMarkers{position:absolute;inset:0;z-index:5;pointer-events:none}
 .map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
 .map-imagery-credit{position:absolute;z-index:8;left:12px;bottom:8px;padding:4px 7px;border-radius:3px;background:#101b21d9;color:#e7eeee;font:6px var(--mono);letter-spacing:.03em;pointer-events:none;max-width:calc(100% - 24px)}
@@ -784,34 +784,58 @@ const home=[680,516];
 const launchTarget={p:[680,516],name:"LOCAL SEARCH AREA",zone:"LOCAL"};
 const flightTrail=[];
 let lastTrailSampleAt=-1;
-function smoothStep(value){
- const t=Math.max(0,Math.min(1,value));
- return t*t*(3-2*t);
-}
+
+// Two compact side-to-side search passes in the open area, followed by
+// a gradual return to the launch point. Coordinates are map pixels, not a circle.
+const localFlightWaypoints=[
+ [13,0,0],
+ [20,7,4],
+ [26,14,8],
+ [33,10,12],
+ [40,0,14],
+ [47,-11,12],
+ [54,-15,7],
+ [61,-8,4],
+ [68,5,8],
+ [74,13,11],
+ [80,7,7],
+ [88,2,2],
+ [96,0,0],
+ [125,0,0]
+];
+const flightTangents=localFlightWaypoints.map((point,index)=>{
+ const before=localFlightWaypoints[Math.max(0,index-1)];
+ const after=localFlightWaypoints[Math.min(localFlightWaypoints.length-1,index+1)];
+ const span=after[0]-before[0]||1;
+ return [(after[1]-before[1])/span,(after[2]-before[2])/span];
+});
 function flightPositionAt(seconds){
  if(seconds<13)return [home[0],home[1]];
- const localTime=seconds-13;
- const takeoffBlend=smoothStep(localTime/3);
- let driftScale=1;
- if(seconds>80&&seconds<=110){
-  driftScale=1-0.45*smoothStep((seconds-80)/30);
- }else if(seconds>110){
-  driftScale=0.55*(1-smoothStep((seconds-110)/15));
- }
- const driftX=(3.1*Math.sin(localTime*0.26)+1.1*Math.sin(localTime*0.61+0.2))*takeoffBlend*driftScale;
- const driftY=(2.6*Math.sin(localTime*0.22+0.15)+0.9*Math.sin(localTime*0.57))*takeoffBlend*driftScale;
- return [home[0]+driftX,home[1]+driftY];
+ let index=0;
+ while(index<localFlightWaypoints.length-2&&seconds>localFlightWaypoints[index+1][0])index++;
+ const start=localFlightWaypoints[index];
+ const end=localFlightWaypoints[index+1];
+ const span=end[0]-start[0];
+ const t=Math.max(0,Math.min(1,(seconds-start[0])/span));
+ const t2=t*t,t3=t2*t;
+ const h00=2*t3-3*t2+1;
+ const h10=t3-2*t2+t;
+ const h01=-2*t3+3*t2;
+ const h11=t3-t2;
+ const x=h00*start[1]+h10*span*flightTangents[index][0]+h01*end[1]+h11*span*flightTangents[index+1][0];
+ const y=h00*start[2]+h10*span*flightTangents[index][1]+h01*end[2]+h11*span*flightTangents[index+1][1];
+ return [home[0]+x,home[1]+y];
 }
 const scatteredTargets=[
- {p:[566,530],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
- {p:[595,575],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
- {p:[641,585],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
- {p:[707,587],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
- {p:[739,548],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
- {p:[734,504],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"},
- {p:[700,472],name:"LOCAL SEARCH AREA",foundAt:71,zone:"LOCAL"},
- {p:[657,469],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
- {p:[563,571],name:"LOCAL SEARCH AREA",foundAt:73,zone:"LOCAL"}
+ {p:[585,562],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
+ {p:[616,586],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
+ {p:[647,555],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
+ {p:[680,603],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
+ {p:[713,572],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
+ {p:[741,548],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"},
+ {p:[658,617],name:"LOCAL SEARCH AREA",foundAt:71,zone:"LOCAL"},
+ {p:[630,470],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
+ {p:[720,474],name:"LOCAL SEARCH AREA",foundAt:73,zone:"LOCAL"}
 ]
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay"),mapFrame=$("mapImageFrame"),mapBaseImage=$("mapBaseImage");
@@ -969,7 +993,7 @@ function renderLocations(count,now=elapsed){
  markerByIndex={};
  closePopovers();
  const launchCount=Math.min(5,Math.max(0,Math.floor(now-59)));
- const offsets=[[-29,-12],[-17,-24],[1,-28],[19,-21],[30,-7]];
+ const offsets=[[-25,-9],[-14,-21],[3,-24],[18,-17],[27,-2]];
  offsets.slice(0,launchCount).forEach((offset,index)=>{
   const el=document.createElement("button");
   el.type="button";
@@ -1138,7 +1162,7 @@ function altitudeAt(seconds){
 function tick(now){
  elapsed=Math.min(125,(now-missionStartedAt)/1000);
  const airborne=elapsed>=5&&elapsed<125;
- const returning=elapsed>=110;
+ const returning=elapsed>=80;
  const landing=elapsed>=118;
  const pos=flightPositionAt(elapsed);
  const previousPos=flightPositionAt(Math.max(0,elapsed-0.5));
