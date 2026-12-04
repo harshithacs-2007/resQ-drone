@@ -194,13 +194,13 @@ function addTileLayer(containerId,service){
  const layer=$(containerId);
  for(let row=0;row<tileRows;row++)for(let col=0;col<tileColumns;col++){
   const x=tileX0+col,y=tileY0+row,img=document.createElement("img");
-  img.className="map-tile";img.alt="";img.draggable=false;img.decoding="async";
-  img.src=service+tileZoom+"/"+y+"/"+x;
+  img.className="map-tile";img.alt="";img.draggable=false;img.decoding="async";img.loading="eager";
   if(containerId==="satelliteTiles"){
    img.addEventListener("load",()=>{loadedSatellite++;if(loadedSatellite>=4)$("mapImageStatus").classList.add("hidden")});
    img.addEventListener("error",()=>{failedSatellite++;if(failedSatellite>=5){$("mapImageStatus").textContent="MAP TILES NOT AVAILABLE";$("mapImageStatus").classList.remove("hidden")}});
   }
   layer.appendChild(img);
+  img.src=service+tileZoom+"/"+y+"/"+x;
  }
 }
 addTileLayer("satelliteTiles",tileServices.satellite);
