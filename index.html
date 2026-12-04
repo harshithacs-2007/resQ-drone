@@ -694,6 +694,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
  .map-stage{height:58svh;min-height:300px;max-height:470px}
  .control-room{width:calc(100% - 19px);margin:9px 10px 9px 9px;box-sizing:border-box}
 }
+
+/* Compact aircraft glyph: keep the nearby survivor markers unobstructed. */
+#mapMarkers .map-marker.aircraft-pin{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-width:1px!important;box-shadow:0 0 0 2px rgba(239,173,88,.16),0 0 8px rgba(239,173,88,.38)!important}
+#mapMarkers .map-marker.aircraft-pin svg{width:10px!important;height:10px!important;max-width:10px!important;max-height:10px!important;display:block}
+#mapMarkers .map-marker.aircraft-pin:after{inset:-3px!important}
+
 </style>
 </head>
 <body>
