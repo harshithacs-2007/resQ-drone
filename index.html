@@ -380,6 +380,7 @@ async function initRoadOverlay(){
   const roadLayers=style.layers.filter(layer=>
    (layer.type==="line"&&/^(road_|tunnel_|bridge_|waterway_|boundary_|aeroway_)/.test(layer.id))||
    (layer.type==="fill"&&["park","landuse_residential","landcover_wood","landcover_grass","landuse_pitch","landuse_school","water","building","aeroway_fill"].includes(layer.id))||
+   (layer.type==="symbol"&&layer.layout&&layer.layout["text-field"])||
    layer.type==="background"
   );
   if(!roadLayers.length)throw new Error("No road geometry layers were available");
@@ -393,9 +394,18 @@ async function initRoadOverlay(){
   }
   style.layers=roadLayers;
   style.sources={openmaptiles:style.sources.openmaptiles};
-  delete style.glyphs;
   delete style.sprite;
   style.layers.forEach(layer=>{
+   if(layer.type==="symbol"){
+    const groundNames=["running ground","vit running ground","vit chennai running ground"];
+    const featureName=["downcase",["coalesce",["get","name_en"],["get","name"],["get","name:en"],["get","name:latin"],""]];
+    const hideGround=["!",["match",featureName,groundNames,true,false]];
+    layer.filter=layer.filter?["all",layer.filter,hideGround]:hideGround;
+    layer.layout={...layer.layout};
+    delete layer.layout["icon-image"];
+    layer.paint={...layer.paint,"text-color":"#68746b","text-halo-color":"#f3f1e9","text-halo-width":1.25,"text-opacity":0.82};
+    return;
+   }
    if(layer.type==="background"){
     layer.paint={...layer.paint,"background-color":"#f3f1e9","background-opacity":1};
     return;
