@@ -724,7 +724,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
   </div>
   <div class="map-key" aria-label="Map legend">
    <span class="key-item"><i class="key-aircraft"></i> AIRCRAFT</span>
-   <span class="key-item"><i class="key-line"></i> SEARCH PATH</span>
+   <span class="key-item"><i class="key-line"></i> FLIGHT TRACE</span>
    <span class="key-item"><i class="key-dot"></i> PEOPLE</span>
   </div>
  </section>
@@ -1152,7 +1152,7 @@ function tick(now){
  $("aircraftStatus").textContent=landing?"LANDING":returning?"RETURNING TO HOME":airborne?"IN FLIGHT":"GROUND STANDBY";
  $("aircraftTag").textContent=landing?"LANDING":returning?"RETURNING":airborne?"AIRBORNE":"STANDBY";
  $("armState").textContent=airborne&&!landing?"ARMED":"DISARMED";
- $("positionState").textContent=landing?"HOME":airborne?(returning?"HOMEBOUND":"ON ROUTE"):"HOME";
+ $("positionState").textContent=landing?"HOME":airborne?(returning?"HOMEBOUND":"LOCAL SCAN"):"HOME";
  $("flightMode").textContent=landing?"LAND":returning?"RTL":airborne?"AUTO":"STABILIZE";
  $("aircraftIndicator").style.background=airborne&&!landing?"#91d3a4":"#efad58";
  $("altitude").innerHTML=alt.toFixed(1)+' <small>m</small>'; $("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>'; $("battery").innerHTML=battery+' <small>%</small>';
