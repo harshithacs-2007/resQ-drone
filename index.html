@@ -110,6 +110,35 @@ html,body{background:#e9ece7}
 .map-popover strong{display:block;color:#f2bd72;font-size:8px;letter-spacing:.08em;margin-bottom:3px}
 .map-popover small{color:#a9bbc0}
 @media(max-width:680px){.map-imagery-credit{font-size:5px;max-width:calc(100% - 20px)}}
+
+/* Flight diagnostics and sensor-state presentation */
+.mode-select{appearance:none;min-width:132px;max-width:150px;border:1px solid rgba(239,180,94,.34);border-radius:5px;background:#17242a;color:#f0d5a9;padding:7px 23px 7px 9px;font:8px var(--mono);letter-spacing:.08em;outline:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,#d7b47c 50%),linear-gradient(135deg,#d7b47c 50%,transparent 50%);background-position:calc(100% - 12px) 11px,calc(100% - 8px) 11px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.mode-select:focus{border-color:#efb45e;box-shadow:0 0 0 3px #efb45e22}
+.mode-select option{background:#132027;color:#eef3f4}
+.sensor-head-right{display:flex;align-items:center;gap:9px}
+.feed-badge,.health-chip{display:flex;align-items:center;gap:5px;white-space:nowrap;font:6.5px var(--mono);letter-spacing:.09em;color:#aebdc0}
+.feed-badge{padding:5px 7px;border:1px solid rgba(239,180,94,.25);border-radius:3px;color:#e6c48e;background:#efb45e0c}
+.health-chip b{font-weight:500;color:#dce7e5}
+.health-dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:#8bd2a0;box-shadow:0 0 0 3px #8bd2a018}
+.health-dot.warn{background:#e7ad54;box-shadow:0 0 0 3px #e7ad5418}
+.health-dot.fault{background:#ed6b70;box-shadow:0 0 0 3px #ed6b7018}
+.sensor.stale .sensor-value{color:#c3ad82}
+.sensor.stale .sensor-note{color:#d5ad6e}
+.sensor.fault{background:linear-gradient(180deg,#8e30301c,transparent 76%);box-shadow:inset 0 2px #e76b705c}
+.sensor.fault .sensor-value{color:#ff8b90}
+.sensor.fault .sensor-note{color:#ff999d}
+.sensor-value{transition:color .18s ease}
+.survivor-cluster{display:grid;place-items:center;isolation:isolate}
+.survivor-cluster .cluster-count{position:relative;z-index:2;font:700 11px var(--mono);letter-spacing:-.04em}
+.survivor-cluster .cluster-dot{position:absolute;width:7px;height:7px;border:1px solid #fff;background:#ff9a9f;border-radius:50%;box-shadow:0 0 8px #ff7780}
+.survivor-cluster .cluster-dot.d1{left:8px;top:9px}
+.survivor-cluster .cluster-dot.d2{right:8px;top:9px}
+.survivor-cluster .cluster-dot.d3{left:6px;bottom:10px}
+.survivor-cluster .cluster-dot.d4{right:6px;bottom:10px}
+.survivor-cluster .cluster-dot.d5{left:50%;top:3px;transform:translateX(-50%)}
+@media(max-width:1200px){.sensor-head-right{gap:6px}.feed-badge,.health-chip{font-size:6px}.mode-select{min-width:122px}}
+@media(max-width:930px){.flight-mode-unit{display:none}.system-mode-unit{gap:4px}.sensor-head-right{gap:5px}.feed-badge{display:none}}
+@media(max-width:680px){.topbar{gap:7px;padding-inline:10px}.top-right{gap:6px}.top-right>.status-unit:first-child{display:none}.system-mode-unit{display:flex}.system-mode-unit .micro{font-size:6px}.mode-select{min-width:110px;max-width:116px;padding:6px 18px 6px 6px;font-size:6px}.sensor-head{height:auto;min-height:38px;padding:7px 9px;align-items:flex-start;gap:5px}.sensor-head-right{flex-wrap:wrap;justify-content:flex-end}.health-chip{font-size:5.5px}.sensor-dock{min-height:0}}
 </style>
 </head>
 <body>
@@ -125,7 +154,7 @@ html,body{background:#e9ece7}
 <div class="app">
 <header class="topbar">
  <div class="brandline"><div class="brand-symbol">rQ</div><div class="wordmark">res<span>Q</span> crew</div><div class="brand-divider"></div><div class="mission-head"><span class="micro">MISSION</span><span class="mission-value">VIT CHENNAI · RUNNING GROUND SEARCH</span></div></div>
- <div class="top-right"><div class="status-unit"><span class="indicator" id="aircraftIndicator"></span><div><div class="micro">AIRCRAFT STATUS</div><strong id="aircraftStatus">GROUND STANDBY</strong></div></div><div class="status-unit"><div><div class="micro">FLIGHT MODE</div><strong id="flightMode">STABILIZE</strong></div></div><div class="status-actions"><button class="icon-btn" id="recenter" title="Recenter map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button class="icon-btn" id="googleMaps" title="Open in Google Maps"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></button></div></div>
+ <div class="top-right"><div class="status-unit"><span class="indicator" id="aircraftIndicator"></span><div><div class="micro">AIRCRAFT STATUS</div><strong id="aircraftStatus">GROUND STANDBY</strong></div></div><div class="status-unit flight-mode-unit"><div><div class="micro">FLIGHT MODE</div><strong id="flightMode">STABILIZE</strong></div></div><div class="status-unit system-mode-unit"><div><div class="micro">SYSTEM MODE</div><select id="systemMode" class="mode-select" aria-label="System mode"><option value="normal">NORMAL</option><option value="rpi_failure">RPI LINK FAILURE</option><option value="sensor_failure">SENSOR FAILURE</option></select></div></div><div class="status-actions"><button class="icon-btn" id="recenter" title="Recenter map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button class="icon-btn" id="googleMaps" title="Open in Google Maps"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></button></div></div>
 </header>
 <div class="map-caption"><b>VIT CHENNAI</b> &nbsp; / &nbsp; RUNNING GROUND &nbsp; / &nbsp; SEARCH SECTOR</div>
 <div class="map-context" aria-label="Map overlay controls">
@@ -145,18 +174,28 @@ html,body{background:#e9ece7}
 <section class="right-stack">
  <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div></div></section>
  <section class="panel navigation-panel"><div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">COMPASS</span></div><div class="nav-body"><div class="compass"><span class="direction n">N</span><span class="direction e">E</span><span class="direction s">S</span><span class="direction w">W</span><i class="needle" id="needle"></i><i class="compass-center"></i></div><div class="nav-values"><div><div class="micro">HEADING</div><div class="nav-value" id="heading">000<small>°</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="nav-value" id="homeDistance">0<small> m</small></div></div></div></div></section>
- <section class="panel people-panel"><div class="panel-head"><span class="panel-title">PERSON LOCATION REGISTER</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 11</small></strong><div class="people-caption">LOCATIONS IDENTIFIED</div></div><div class="people-caption" style="text-align:right">CAMPUS<br>SECTOR</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">PENDING</b></div></div></div></section>
+ <section class="panel people-panel"><div class="panel-head"><span class="panel-title">PERSON LOCATION REGISTER</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 09</small></strong><div class="people-caption">SURVIVORS LOCATED</div></div><div class="people-caption" style="text-align:right">CAMPUS<br>SECTOR</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">04 PENDING</b></div></div></div></section>
  <section class="panel location-panel"><div class="panel-head"><span class="panel-title">MARKED LOCATIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div></div></section>
 </section>
-<section class="sensor-dock"><div class="sensor-head"><div class="sensor-head-left"><span class="panel-title">ENVIRONMENTAL TELEMETRY</span><span class="panel-sub">ONBOARD READINGS</span></div><span class="panel-sub">ENVIRONMENTAL READINGS</span></div><div class="sensor-grid">
- <div class="sensor"><div class="sensor-label">AIR QUALITY RESPONSE</div><div class="sensor-value" id="air">1,146 <small>ADC</small></div><div class="sensor-note">ANALOG LEVEL</div></div>
- <div class="sensor"><div class="sensor-label">AMBIENT TEMPERATURE</div><div class="sensor-value" id="temp">28.6 <small>°C</small></div><div class="sensor-note">CELSIUS</div></div>
- <div class="sensor"><div class="sensor-label">RELATIVE HUMIDITY</div><div class="sensor-value" id="humidity">64.2 <small>%</small></div><div class="sensor-note">AMBIENT</div></div>
- <div class="sensor"><div class="sensor-label">PRESSURE CHANNEL</div><div class="sensor-value" id="pressure">18,420 <small>CT</small></div><div class="sensor-note">RAW BRIDGE COUNTS</div></div>
- <div class="sensor"><div class="sensor-label">LASER RANGE</div><div class="sensor-value" id="range">4.82 <small>m</small></div><div class="sensor-note">DISTANCE</div></div>
- <div class="sensor"><div class="sensor-label">PROXIMITY</div><div class="sensor-value" id="proximity">CLEAR</div><div class="sensor-note">IR CHANNEL</div></div>
- <div class="sensor"><div class="sensor-label">RADIO SIGNAL</div><div class="sensor-value" id="signal">−78 <small>dBm</small></div><div class="sensor-note">LINK STRENGTH</div></div>
-</div></section>
+<section class="sensor-dock">
+ <div class="sensor-head">
+  <div class="sensor-head-left"><span class="panel-title">ENVIRONMENTAL TELEMETRY</span><span class="panel-sub">FLIGHT SENSOR BUS</span></div>
+  <div class="sensor-head-right">
+   <span class="feed-badge" id="feedBadge">ILLUSTRATIVE FEED</span>
+   <span class="health-chip"><i class="health-dot" id="rpiDot"></i> RPi <b id="rpiState">ONLINE</b></span>
+   <span class="health-chip"><i class="health-dot" id="sensorDot"></i> SENSORS <b id="sensorState">7 / 7 OK</b></span>
+  </div>
+ </div>
+ <div class="sensor-grid">
+  <div class="sensor" id="airSensor"><div class="sensor-label">MQ-135 AIR QUALITY</div><div class="sensor-value" id="air">1,146 <small>ADC</small></div><div class="sensor-note" id="airNote">ANALOG RESPONSE</div></div>
+  <div class="sensor" id="tempSensor"><div class="sensor-label">DHT22 TEMPERATURE</div><div class="sensor-value" id="temp">28.6 <small>°C</small></div><div class="sensor-note" id="tempNote">AMBIENT</div></div>
+  <div class="sensor" id="humiditySensor"><div class="sensor-label">DHT22 HUMIDITY</div><div class="sensor-value" id="humidity">64.2 <small>%</small></div><div class="sensor-note" id="humidityNote">RELATIVE</div></div>
+  <div class="sensor" id="pressureSensor"><div class="sensor-label">PRESSURE TRANSDUCER</div><div class="sensor-value" id="pressure">18,420 <small>CT</small></div><div class="sensor-note" id="pressureNote">HX710B · RAW COUNTS</div></div>
+  <div class="sensor" id="rangeSensor"><div class="sensor-label">TOF DISTANCE</div><div class="sensor-value" id="range">1.20 <small>m</small></div><div class="sensor-note" id="rangeNote">TFMINI V2 · RANGE</div></div>
+  <div class="sensor" id="proximitySensor"><div class="sensor-label">IR PROXIMITY</div><div class="sensor-value" id="proximity">CLEAR</div><div class="sensor-note" id="proximityNote">OBJECT DETECTION</div></div>
+  <div class="sensor" id="signalSensor"><div class="sensor-label">LoRa LINK RSSI</div><div class="sensor-value" id="signal">−78 <small>dBm</small></div><div class="sensor-note" id="signalNote">RADIO LINK</div></div>
+ </div>
+</section>
 </div>
 
 <script>
@@ -165,18 +204,12 @@ const $=id=>document.getElementById(id);
 const home=[12.84245,80.15387];
 const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
-const targets=[
- {p:[12.84248,80.15386],name:"Running Ground · Group 01",group:"GROUP"},
- {p:[12.84249,80.15388],name:"Running Ground · Group 02",group:"GROUP"},
- {p:[12.84247,80.15389],name:"Running Ground · Group 03",group:"GROUP"},
- {p:[12.84246,80.15385],name:"Running Ground · Group 04",group:"GROUP"},
- {p:[12.84250,80.15384],name:"Running Ground · Group 05",group:"GROUP"},
- {p:[12.84245,80.15390],name:"Running Ground · Group 06",group:"GROUP"},
- {p:[12.84244,80.15387],name:"Running Ground · Group 07",group:"GROUP"},
- {p:[12.84270,80.15368],name:"Running Ground · North edge",group:"SCATTERED"},
- {p:[12.84223,80.15363],name:"Running Ground · West edge",group:"SCATTERED"},
- {p:[12.84220,80.15408],name:"Running Ground · South edge",group:"SCATTERED"},
- {p:[12.84272,80.15408],name:"Running Ground · East edge",group:"SCATTERED"}
+const groupTarget={p:[12.84248,80.15386],name:"Running Ground · Group position"};
+const scatteredTargets=[
+ {p:[12.84270,80.15368],name:"Running Ground · North edge"},
+ {p:[12.84223,80.15363],name:"Running Ground · West edge"},
+ {p:[12.84220,80.15408],name:"Running Ground · South edge"},
+ {p:[12.84272,80.15408],name:"Running Ground · East edge"}
 ];
 const tileZoom=19,tileColumns=9,tileRows=5;
 const tileWorldSize=2**tileZoom;
@@ -249,18 +282,76 @@ function closePopovers(){popovers.forEach(p=>p.remove());popovers=[]}
 function attachPopup(el,title,detail,coord){
  el.addEventListener("click",ev=>{ev.stopPropagation();closePopovers();const q=project(coord),box=document.createElement("div");box.className="map-popover";box.style.left=q.x+"px";box.style.top=q.y+"px";box.innerHTML="<button aria-label='Close'>×</button><strong>"+title+"</strong>"+detail+"<br><small>"+coord[0].toFixed(5)+"° N · "+coord[1].toFixed(5)+"° E</small>";box.querySelector("button").addEventListener("click",closePopovers);$("mapMarkers").appendChild(box);popovers.push(box)});
 }
-function renderLocations(n){
- $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());markerByIndex={};closePopovers();
- if(n>=7){
-  const t=targets[0],el=document.createElement("button");el.type="button";el.className="map-marker survivor-cluster survivor-marker";el.textContent="07";el.style.display=peopleVisible?"grid":"none";const p=project(t.p);el.style.left=p.x+"px";el.style.top=p.y+"px";$("mapMarkers").appendChild(el);attachPopup(el,"GROUP LOCATION · 07 PEOPLE","VIT Chennai Running Ground",t.p);for(let k=0;k<7;k++)markerByIndex[k]=el;
+let systemMode="normal";
+const sensorNotes={
+ air:"ANALOG RESPONSE",
+ temp:"AMBIENT",
+ humidity:"RELATIVE",
+ pressure:"HX710B · RAW COUNTS",
+ range:"TFMINI V2 · RANGE",
+ proximity:"OBJECT DETECTION",
+ signal:"RADIO LINK"
+};
+function applySystemMode(){
+ systemMode=$("systemMode").value;
+ const rpiLost=systemMode==="rpi_failure";
+ const sensorFault=systemMode==="sensor_failure";
+ $("rpiState").textContent=rpiLost?"LINK LOST":"ONLINE";
+ $("sensorState").textContent=rpiLost?"DATA STALE":sensorFault?"6 / 7 · TOF FAULT":"7 / 7 OK";
+ $("rpiDot").className="health-dot "+(rpiLost?"fault":"");
+ $("sensorDot").className="health-dot "+(rpiLost||sensorFault?"warn":"");
+ $("feedBadge").textContent=rpiLost?"LAST VALID · STALE":sensorFault?"FAULT PROFILE":"ILLUSTRATIVE FEED";
+ document.querySelectorAll(".sensor").forEach(card=>card.classList.toggle("stale",rpiLost));
+ $("rangeSensor").classList.toggle("fault",sensorFault&&!rpiLost);
+ for(const key of Object.keys(sensorNotes)){
+  const note=$(key+"Note");
+  if(note)note.textContent=rpiLost?"LAST VALID · RPi LINK LOST":sensorFault&&key==="range"?"TFMINI V2 · NO DATA":sensorNotes[key];
  }
- for(let i=7;i<Math.min(n,targets.length);i++){
-  const t=targets[i],el=document.createElement("button");el.type="button";el.className="map-marker survivor-pin survivor-marker";el.textContent=String(i-6).padStart(2,"0");el.style.display=peopleVisible?"grid":"none";const p=project(t.p);el.style.left=p.x+"px";el.style.top=p.y+"px";$("mapMarkers").appendChild(el);attachPopup(el,"PERSON LOCATION "+String(i+1).padStart(2,"0"),t.name,t.p);markerByIndex[i]=el;
+ if(sensorFault&&!rpiLost){$("range").textContent="NO DATA"}
+}
+function renderLocations(count){
+ $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());
+ markerByIndex={};
+ closePopovers();
+ if(count>=5){
+  const el=document.createElement("button");
+  el.type="button";
+  el.className="map-marker survivor-cluster survivor-marker";
+  el.setAttribute("aria-label","Five survivors at group location");
+  el.innerHTML='<span class="cluster-count">05</span><i class="cluster-dot d1"></i><i class="cluster-dot d2"></i><i class="cluster-dot d3"></i><i class="cluster-dot d4"></i><i class="cluster-dot d5"></i>';
+  el.style.display=peopleVisible?"grid":"none";
+  const p=project(groupTarget.p);
+  el.style.left=p.x+"px";el.style.top=p.y+"px";
+  $("mapMarkers").appendChild(el);
+  attachPopup(el,"GROUP LOCATION · 05 PEOPLE","Five survivors detected at one position",groupTarget.p);
+  markerByIndex[0]=el;
+ }
+ if(count>=9){
+  scatteredTargets.forEach((target,index)=>{
+   const el=document.createElement("button");
+   el.type="button";el.className="map-marker survivor-pin survivor-marker";
+   el.textContent=String(index+1).padStart(2,"0");
+   el.style.display=peopleVisible?"grid":"none";
+   const p=project(target.p);
+   el.style.left=p.x+"px";el.style.top=p.y+"px";
+   $("mapMarkers").appendChild(el);
+   attachPopup(el,"SCATTERED PERSON "+String(index+1).padStart(2,"0"),target.name,target.p);
+   markerByIndex[index+1]=el;
+  });
  }
 }
 function setAircraft(p){const q=project(p);aircraft.style.left=q.x+"px";aircraft.style.top=q.y+"px"}
 function setLog(t){
- const events=[{at:0,text:"Aircraft positioned at the launch point",meta:"FLIGHT OPERATIONS"},{at:8,text:"Aircraft lifted from the running ground",meta:"FLIGHT OPERATIONS"},{at:18,text:"Search pattern established over the field",meta:"NAVIGATION"},{at:30,text:"Seven people located at the group position",meta:"PERSON LOCATION REGISTER"},{at:50,text:"SCATTERED SURVIVORS LOCATED · FOUR POSITIONS",meta:"PERSON LOCATION REGISTER"},{at:116,text:"Environmental sweep recorded across the search area",meta:"ENVIRONMENTAL READINGS"},{at:125,text:"Return to launch point initiated",meta:"NAVIGATION"},{at:150,text:"Aircraft landed at the launch position",meta:"FLIGHT OPERATIONS"}];
+ const events=[
+  {at:0,text:"Aircraft positioned at the launch point",meta:"FLIGHT OPERATIONS"},
+  {at:8,text:"Aircraft lifted from the running ground",meta:"FLIGHT OPERATIONS"},
+  {at:20,text:"Search sweep active over the running ground",meta:"NAVIGATION"},
+  {at:60,text:"Five survivors located at the group position",meta:"PERSON LOCATION REGISTER"},
+  {at:78,text:"Four additional scattered survivors located",meta:"PERSON LOCATION REGISTER"},
+  {at:112,text:"Environmental sweep completed across the field",meta:"SENSOR SWEEP"},
+  {at:125,text:"Return to launch point initiated",meta:"NAVIGATION"},
+  {at:150,text:"Aircraft landed at the launch position",meta:"FLIGHT OPERATIONS"}
+ ];
  const shown=events.filter(e=>e.at<=t).slice(-4).reverse();
  $("logList").innerHTML=shown.map(e=>'<div class="log-item"><i class="log-dot"></i><div class="log-copy">'+e.text+'<small>'+e.meta+'</small></div></div>').join("");
  $("logStatus").textContent=t>=150?"COMPLETE":t?"ACTIVE":"READY";
@@ -278,27 +369,97 @@ function bearingBetween(a,b){
 }
 function tick(now){
  elapsed=Math.min(150,(now-missionStartedAt)/1000);
- const airborne=elapsed>=8&&elapsed<150,returning=elapsed>=125,landing=elapsed>=142;
+ const airborne=elapsed>=8&&elapsed<150;
+ const returning=elapsed>=125;
+ const landing=elapsed>=142;
  const progress=Math.max(0,Math.min(1,(elapsed-8)/134))*(route.length-1);
- const idx=Math.min(route.length-2,Math.floor(progress)),fraction=Math.max(0,Math.min(1,progress-idx));
- const start=route[idx],end=route[idx+1],pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
+ const idx=Math.min(route.length-2,Math.floor(progress));
+ const fraction=Math.max(0,Math.min(1,progress-idx));
+ const start=route[idx],end=route[idx+1];
+ const pos=elapsed<8?home:[start[0]+(end[0]-start[0])*fraction,start[1]+(end[1]-start[1])*fraction];
  const alt=elapsed<8?0:elapsed<18?5.4*(elapsed-8)/10:elapsed<142?5.4:5.4*Math.max(0,(150-elapsed)/8);
- const speed=!airborne||elapsed>=142?0:returning?0.8:1.65+Math.sin(elapsed/7)*.16,battery=Math.max(93,97-Math.floor(elapsed/38));
+ const speed=!airborne||elapsed>=142?0:returning?0.8:1.65+Math.sin(elapsed/7)*.16;
+ const battery=Math.max(93,97-Math.floor(elapsed/38));
  setAircraft(pos);renderRoute(pos,idx);
- $("aircraftStatus").textContent=landing?"LANDING":returning?"RETURNING TO HOME":airborne?"IN FLIGHT":"GROUND STANDBY";$("aircraftTag").textContent=landing?"LANDING":returning?"RETURNING":airborne?"AIRBORNE":"STANDBY";$("armState").textContent=airborne&&!landing?"ARMED":"DISARMED";$("positionState").textContent=landing?"HOME":airborne?(returning?"HOMEBOUND":"SEARCH AREA"):"HOME";$("flightMode").textContent=landing?"LAND":returning?"RTL":airborne?"AUTO":"STABILIZE";$("aircraftIndicator").style.background=airborne&&!landing?"#91d3a4":"#efad58";
- $("altitude").innerHTML=alt.toFixed(1)+' <small>m</small>';$("altMini").innerHTML=alt.toFixed(1)+' <small>m</small>';$("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>';$("speedMini").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
- $("battery").innerHTML=battery+' <small>%</small>';$("batterySmall").textContent=battery+"%";$("batteryBar").style.width=battery+"%";$("gps").textContent=elapsed>=14?"3D FIX":"ACQUIRING";$("satellites").textContent=elapsed>=14?"SATELLITES · 12":"SATELLITES · 00";
- const heading=Math.round(bearingBetween(route[idx],route[Math.min(idx+1,route.length-1)]));$("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';$("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";$("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
- const n=elapsed>=50?11:elapsed>=30?7:0;if(n!==lastCount){renderLocations(n);lastCount=n}
- $("peopleCount").innerHTML=String(n).padStart(2,"0")+' <small>/ 11</small>';$("peopleStatus").textContent=n===11?"11 LOCATIONS":n===7?"07 LOCATIONS":"SCANNING";$("groupCount").textContent=n>=7?"07 MARKED":"PENDING";$("individualCount").textContent=n>=11?"04 MARKED":"PENDING";$("locationStatus").textContent=n?"COORDINATES LOGGED":"SEARCHING";
- const registerIndices=n>=11?[0,7,8,9,10]:n>=7?[0]:[];
- $("locationList").innerHTML=registerIndices.length?registerIndices.map((targetIndex,rowIndex)=>{const t=targets[targetIndex],title=targetIndex===0?"GROUP LOCATION · 07 PEOPLE":t.name.replace("Running Ground · ","SCATTERED · ").toUpperCase();return '<div class="location-item" data-target-index="'+targetIndex+'"><div class="loc-number">'+(targetIndex===0?"07":String(rowIndex).padStart(2,"0"))+'</div><div><div class="loc-name">'+title+'</div><div class="loc-coord">'+t.p[0].toFixed(5)+' N · '+t.p[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>'}).join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search area being surveyed<small>LOCATION REGISTER</small></div></div>';
- $("air").innerHTML=(1146+Math.round(Math.sin(elapsed/9)*34)).toLocaleString("en-IN")+' <small>ADC</small>';$("temp").innerHTML=(28.6+Math.sin(elapsed/17)*.5).toFixed(1)+' <small>°C</small>';$("humidity").innerHTML=(64.2+Math.sin(elapsed/14)*.8).toFixed(1)+' <small>%</small>';$("pressure").innerHTML=(18420+Math.round(Math.sin(elapsed/8)*46)).toLocaleString("en-IN")+' <small>CT</small>';$("range").innerHTML=(4.82+Math.sin(elapsed/6)*.22).toFixed(2)+' <small>m</small>';$("proximity").textContent="CLEAR";$("signal").innerHTML=(-78+Math.round(Math.sin(elapsed/11)*2))+' <small>dBm</small>';setLog(elapsed);
- if(elapsed>=150){cancelAnimationFrame(frameHandle);$("aircraftStatus").textContent="GROUND STANDBY";$("aircraftTag").textContent="LANDED";$("armState").textContent="DISARMED";$("flightMode").textContent="STABILIZE";$("aircraftIndicator").style.background="#efad58";$("altitude").innerHTML='0.0 <small>m</small>';$("altMini").innerHTML='0.0 <small>m</small>';$("speed").innerHTML='0.0 <small>m/s</small>';$("speedMini").innerHTML='0.0 <small>m/s</small>'}
- else{frameHandle=requestAnimationFrame(tick)}
+
+ $("aircraftStatus").textContent=landing?"LANDING":returning?"RETURNING TO HOME":airborne?"IN FLIGHT":"GROUND STANDBY";
+ $("aircraftTag").textContent=landing?"LANDING":returning?"RETURNING":airborne?"AIRBORNE":"STANDBY";
+ $("armState").textContent=airborne&&!landing?"ARMED":"DISARMED";
+ $("positionState").textContent=landing?"HOME":airborne?(returning?"HOMEBOUND":"SEARCH AREA"):"HOME";
+ $("flightMode").textContent=landing?"LAND":returning?"RTL":airborne?"AUTO":"STABILIZE";
+ $("aircraftIndicator").style.background=airborne&&!landing?"#91d3a4":"#efad58";
+ $("altitude").innerHTML=alt.toFixed(1)+' <small>m</small>';
+ $("altMini").innerHTML=alt.toFixed(1)+' <small>m</small>';
+ $("speed").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
+ $("speedMini").innerHTML=speed.toFixed(1)+' <small>m/s</small>';
+ $("battery").innerHTML=battery+' <small>%</small>';
+ $("batterySmall").textContent=battery+"%";
+ $("batteryBar").style.width=battery+"%";
+ $("gps").textContent=elapsed>=14?"3D FIX":"ACQUIRING";
+ $("satellites").textContent=elapsed>=14?"SATELLITES · 12":"SATELLITES · 00";
+
+ const heading=Math.round(bearingBetween(route[idx],route[Math.min(idx+1,route.length-1)]));
+ $("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';
+ $("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";
+ $("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
+
+ // Sensor profile: ToF range rises with aircraft height; environmental channels drift gently.
+ if(systemMode!=="rpi_failure"){
+  const phase=elapsed;
+  const gas=1146+Math.round(15*Math.sin(phase/10)+7*Math.sin(phase/23));
+  const temperature=28.6+0.18*Math.sin(phase/24)+0.05*Math.sin(phase/7);
+  const humidity=64.2+0.34*Math.sin(phase/29)+0.12*Math.cos(phase/11);
+  const pressure=18420+Math.round(31*Math.sin(phase/8)+17*Math.sin(phase/21));
+  const tof=1.2+alt*0.72+0.05*Math.sin(phase/6);
+  const rssi=-78+Math.round(2*Math.sin(phase/13)+Math.cos(phase/8));
+  $("air").innerHTML=gas.toLocaleString("en-IN")+' <small>ADC</small>';
+  $("temp").innerHTML=temperature.toFixed(1)+' <small>°C</small>';
+  $("humidity").innerHTML=humidity.toFixed(1)+' <small>%</small>';
+  $("pressure").innerHTML=pressure.toLocaleString("en-IN")+' <small>CT</small>';
+  $("proximity").textContent="CLEAR";
+  $("signal").innerHTML=String(rssi).replace("-","−")+' <small>dBm</small>';
+  if(systemMode==="sensor_failure"){
+   $("range").textContent="NO DATA";
+  }else{
+   $("range").innerHTML=tof.toFixed(2)+' <small>m</small>';
+  }
+ }
+
+ const groupFound=elapsed>=60;
+ const scatteredFound=elapsed>=78;
+ const count=scatteredFound?9:groupFound?5:0;
+ if(count!==lastCount){renderLocations(count);lastCount=count}
+ $("peopleCount").innerHTML=String(count).padStart(2,"0")+' <small>/ 09</small>';
+ $("peopleStatus").textContent=count===9?"09 LOCATED":count===5?"05 LOCATED":"SCANNING";
+ $("groupCount").textContent=count>=5?"05 CONFIRMED":"05 PENDING";
+ $("individualCount").textContent=count>=9?"04 CONFIRMED":"04 AWAITING SWEEP";
+ $("locationStatus").textContent=count===9?"5 POSITIONS LOGGED":count===5?"GROUP POSITION LOGGED":"SEARCHING";
+
+ const registerRows=count>=9
+  ?[{index:0,label:"GROUP LOCATION · 05 PEOPLE",coord:groupTarget.p},...scatteredTargets.map((t,i)=>({index:i+1,label:"SCATTERED · "+t.name.split("·").pop().trim().toUpperCase(),coord:t.p}))]
+  :count>=5?[{index:0,label:"GROUP LOCATION · 05 PEOPLE",coord:groupTarget.p}]:[];
+ $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+(row.index===0?"05":String(row.index).padStart(2,"0"))+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">'+row.coord[0].toFixed(5)+' N · '+row.coord[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">Search pattern active · no confirmed locations<small>PERSON LOCATION REGISTER</small></div></div>';
+
+ setLog(elapsed);
+ if(elapsed>=150){
+  cancelAnimationFrame(frameHandle);
+  $("aircraftStatus").textContent="GROUND STANDBY";
+  $("aircraftTag").textContent="LANDED";
+  $("armState").textContent="DISARMED";
+  $("flightMode").textContent="STABILIZE";
+  $("aircraftIndicator").style.background="#efad58";
+  $("altitude").innerHTML='0.0 <small>m</small>';
+  $("altMini").innerHTML='0.0 <small>m</small>';
+  $("speed").innerHTML='0.0 <small>m/s</small>';
+  $("speedMini").innerHTML='0.0 <small>m/s</small>';
+ }else{
+  frameHandle=requestAnimationFrame(tick);
+ }
 }
 function refreshMap(){layoutTiles();setAircraft(home);renderRoute(home,0);if(lastCount)renderLocations(lastCount)}
 $("recenter").addEventListener("click",()=>{refreshMap();});
+$("systemMode").addEventListener("change",applySystemMode);
+applySystemMode();
 $("googleMaps").addEventListener("click",()=>window.open("https://www.google.com/maps/@12.84245,80.15387,19z","_blank","noopener"));
 $("toggleRoute").addEventListener("click",()=>{routeVisible=!routeVisible;$("plannedRoute").style.display=routeVisible?"block":"none";$("activeRoute").style.display=routeVisible?"block":"none";$("toggleRoute").classList.toggle("active",routeVisible)});
 $("togglePeople").addEventListener("click",()=>{peopleVisible=!peopleVisible;document.querySelectorAll(".survivor-marker").forEach(el=>el.style.display=peopleVisible?"grid":"none");$("togglePeople").classList.toggle("active",peopleVisible)});
