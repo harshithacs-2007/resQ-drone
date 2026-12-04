@@ -176,7 +176,7 @@ html,body{background:#e9ece7}
 <section class="right-stack">
  <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">97 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div></div></section>
  <section class="panel navigation-panel"><div class="panel-head"><span class="panel-title">HEADING / NAVIGATION</span><span class="panel-sub">COMPASS</span></div><div class="nav-body"><div class="compass"><span class="direction n">N</span><span class="direction e">E</span><span class="direction s">S</span><span class="direction w">W</span><i class="needle" id="needle"></i><i class="compass-center"></i></div><div class="nav-values"><div><div class="micro">HEADING</div><div class="nav-value" id="heading">000<small>°</small></div></div><div><div class="micro">HOME DISTANCE</div><div class="nav-value" id="homeDistance">0<small> m</small></div></div></div></div></section>
- <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00 <small>/ 09</small></strong><div class="people-caption">PEOPLE DETECTED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">04 PENDING</b></div></div></div></section>
+ <section class="panel people-panel"><div class="panel-head"><span class="panel-title">SURVIVOR TRACKING</span><span class="pill" id="peopleStatus">SCANNING</span></div><div class="people-body"><div class="people-total"><div><strong id="peopleCount">00</strong><div class="people-caption">PEOPLE DETECTED</div></div><div class="people-caption" style="text-align:right">GPS<br>FIX</div></div><div class="people-breakdown"><div class="people-line"><span>GROUP LOCATION</span><b id="groupCount">05 PENDING</b></div><div class="people-line"><span>INDIVIDUAL LOCATIONS</span><b id="individualCount">00 DETECTED</b></div></div></div></section>
  <section class="panel location-panel"><div class="panel-head"><span class="panel-title">DETECTED POSITIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SCAN IN PROGRESS<small>TARGET ACQUISITION</small></div></div></div></section>
 </section>
 <section class="sensor-dock">
@@ -209,10 +209,14 @@ const bounds={west:80.15198,east:80.15576,south:12.84142,north:12.84348};
 const route=[[12.84245,80.15387],[12.84258,80.15372],[12.84270,80.15386],[12.84264,80.15402],[12.84249,80.15410],[12.84232,80.15399],[12.84226,80.15382],[12.84234,80.15366],[12.84245,80.15387]];
 const groupTarget={p:[12.84248,80.15386],name:"Group position"};
 const scatteredTargets=[
- {p:[12.84270,80.15386],name:"North pathway"},
- {p:[12.84249,80.15410],name:"East pathway"},
- {p:[12.84226,80.15382],name:"South pathway"},
- {p:[12.84234,80.15366],name:"West pathway"}
+ {p:[12.84270,80.15386],name:"North pathway",foundAt:78,zone:"PATHWAY"},
+ {p:[12.84249,80.15410],name:"East pathway",foundAt:83,zone:"PATHWAY"},
+ {p:[12.84226,80.15382],name:"South pathway",foundAt:88,zone:"PATHWAY"},
+ {p:[12.84234,80.15366],name:"West pathway",foundAt:93,zone:"PATHWAY"},
+ {p:[12.84282,80.15360],name:"Northwest tree line",foundAt:98,zone:"TREE LINE"},
+ {p:[12.84280,80.15418],name:"Northeast tree line",foundAt:103,zone:"TREE LINE"},
+ {p:[12.84216,80.15416],name:"Southeast tree line",foundAt:108,zone:"TREE LINE"},
+ {p:[12.84210,80.15368],name:"Southwest tree line",foundAt:113,zone:"TREE LINE"}
 ];
 const tileZoom=19,tileColumns=9,tileRows=5;
 const tileWorldSize=2**tileZoom;
@@ -379,7 +383,7 @@ function applySystemMode(){
  }
  if(sensorFault&&!rpiLost){$("range").textContent="NO DATA"}
 }
-function renderLocations(count){
+function renderLocations(count,now=elapsed){
  $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());
  markerByIndex={};
  closePopovers();
@@ -389,29 +393,31 @@ function renderLocations(count){
    const el=document.createElement("button");
    el.type="button";
    el.className="map-marker survivor-group-dot survivor-marker";
-   el.setAttribute("aria-label","Person "+(index+1)+" of 5 at the group location");
-   el.title="Person "+(index+1)+" · Group location";
+   el.setAttribute("aria-label","Detected person "+(index+1)+" at the launch area");
+   el.title="Person "+(index+1)+" · Launch area";
    const p=project(groupTarget.p);
    el.style.left=p.x+"px";el.style.top=p.y+"px";
    el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
    $("mapMarkers").appendChild(el);
-   attachPopup(el,"GROUP · PERSON "+(index+1)+" / 05","Person detected",groupTarget.p);
-   if(index===0)markerByIndex[0]=el;
+   attachPopup(el,"PERSON "+String(index+1).padStart(2,"0"),"Person detected",groupTarget.p);
+   markerByIndex[index]=el;
   });
  }
- if(count>=9){
-  scatteredTargets.forEach((target,index)=>{
-   const el=document.createElement("button");
-   el.type="button";el.className="map-marker survivor-pin survivor-marker";
-   el.textContent=String(index+1).padStart(2,"0");
-   el.style.display=peopleVisible?"grid":"none";
-   const p=project(target.p);
-   el.style.left=p.x+"px";el.style.top=p.y+"px";
-   $("mapMarkers").appendChild(el);
-   attachPopup(el,"PERSON "+String(index+1).padStart(2,"0"),"Person detected",target.p);
-   markerByIndex[index+1]=el;
-  });
- }
+ scatteredTargets.forEach((target,index)=>{
+  if(now<target.foundAt)return;
+  const el=document.createElement("button");
+  el.type="button";
+  el.className="map-marker survivor-pin survivor-marker";
+  el.textContent=String(index+6).padStart(2,"0");
+  el.setAttribute("aria-label","Person "+(index+6)+" detected near "+target.name);
+  el.title="Person "+String(index+6).padStart(2,"0")+" · "+target.zone;
+  el.style.display=peopleVisible?"grid":"none";
+  const p=project(target.p);
+  el.style.left=p.x+"px";el.style.top=p.y+"px";
+  $("mapMarkers").appendChild(el);
+  attachPopup(el,"PERSON "+String(index+6).padStart(2,"0"),"Person detected · "+target.zone,target.p);
+  markerByIndex[index+5]=el;
+ });
 }
 function setAircraft(p){const q=project(p);aircraft.style.left=q.x+"px";aircraft.style.top=q.y+"px"}
 function setLog(t){
@@ -499,20 +505,23 @@ function tick(now){
  }
 
  const groupFound=elapsed>=60;
- const scatteredFound=elapsed>=78;
- const count=scatteredFound?9:groupFound?5:0;
- if(count!==lastCount){renderLocations(count);lastCount=count}
+ const detectedIndividuals=scatteredTargets.filter(target=>elapsed>=target.foundAt);
+ const count=groupFound?5+detectedIndividuals.length:0;
+ if(count!==lastCount){renderLocations(count,elapsed);lastCount=count}
  $("togglePeople").textContent="PEOPLE DETECTED · "+String(count).padStart(2,"0");
- $("peopleCount").innerHTML=String(count).padStart(2,"0")+' <small>/ 09</small>';
- $("peopleStatus").textContent=count===9?"09 LOCATED":count===5?"05 LOCATED":"SCANNING";
- $("groupCount").textContent=count>=5?"05 CONFIRMED":"05 PENDING";
- $("individualCount").textContent=count>=9?"04 CONFIRMED":"04 AWAITING SWEEP";
- $("locationStatus").textContent=count===9?"5 POSITIONS LOGGED":count===5?"GROUP POSITION LOGGED":"SEARCHING";
+ $("peopleCount").textContent=String(count).padStart(2,"0");
+ $("peopleStatus").textContent=count===0?"SCANNING":count===5?"GROUP LOCATED":"DETECTIONS ACTIVE";
+ $("groupCount").textContent=groupFound?"05 CONFIRMED":"NOT DETECTED";
+ $("individualCount").textContent=String(detectedIndividuals.length).padStart(2,"0")+" DETECTED";
+ $("locationStatus").textContent=count===0?"SEARCHING":String(count)+" POSITIONS LOGGED";
 
- const registerRows=count>=9
-  ?[{index:0,label:"GROUP · 05 PEOPLE",coord:groupTarget.p},...scatteredTargets.map((t,i)=>({index:i+1,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:t.p}))]
-  :count>=5?[{index:0,label:"GROUP LOCATION · 05 PEOPLE",coord:groupTarget.p}]:[];
- $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+(row.index===0?"05":String(row.index).padStart(2,"0"))+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">'+row.coord[0].toFixed(5)+' N · '+row.coord[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
+ const registerRows=groupFound
+  ?[
+    ...Array.from({length:5},(_,i)=>({index:i,label:"PERSON · "+String(i+1).padStart(2,"0"),coord:groupTarget.p,zone:"LAUNCH AREA"})),
+    ...detectedIndividuals.map((target,i)=>({index:i+5,label:"PERSON · "+String(i+6).padStart(2,"0"),coord:target.p,zone:target.zone}))
+   ]
+  :[];
+ $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">'+row.zone+' · '+row.coord[0].toFixed(5)+' N · '+row.coord[1].toFixed(5)+' E</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
 
  setLog(elapsed);
  if(elapsed>=150){
