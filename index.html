@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101820"><title>resQ crew | Search &amp; Rescue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-:root{--ink:#111b22;--panel:rgba(12,20,25,.94);--panel2:rgba(17,27,33,.96);--line:rgba(184,204,211,.17);--white:#eef3f4;--muted:#a0b0b6;--dim:#718188;--amber:#efad58;--cyan:#7dd4dc;--green:#91d3a4;--red:#ef777b;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif}
+:root{--ink:#111b22;--panel:rgba(12,20,25,.94);--panel2:rgba(17,27,33,.96);--line:rgba(184,204,211,.17);--white:#eef3f4;--muted:#a0b0b6;--dim:#718188;--amber:#efad58;--cyan:#7dd4dc;--green:#91d3a4;--red:#ef777b;--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e0df;color:var(--white);font-family:var(--sans)}button{font:inherit}
 #map{position:fixed;inset:0;z-index:0;background:#e8ece8}.maplibregl-map{font-family:var(--mono)}.maplibregl-ctrl-group{border:1px solid #aeb9b7!important;border-radius:4px!important;box-shadow:0 2px 12px #17262a25!important}.maplibregl-ctrl-group button{background:#f9fbfa!important}.maplibregl-ctrl-attrib{font:9px var(--mono)!important;background:rgba(255,255,255,.86)!important;color:#52636a!important}.maplibregl-ctrl-attrib a{color:#304e59!important}.maplibregl-popup-content{font:11px var(--mono);color:#eaf0f1;background:#101b21;border:1px solid #819398;border-radius:4px;padding:10px 12px;box-shadow:0 8px 24px #10182066}.maplibregl-popup-tip{border-top-color:#101b21!important}.maplibregl-popup-close-button{color:#fff;font-size:17px}.maplibregl-marker{cursor:pointer}
 .app{position:relative;z-index:400;width:100%;height:100%;pointer-events:none}.topbar{pointer-events:auto;position:absolute;left:0;right:0;top:0;height:62px;padding:0 22px 0 25px;display:flex;align-items:center;justify-content:space-between;background:rgba(9,16,21,.97);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 5px 24px #0b151b35;gap:15px}
@@ -409,6 +409,166 @@ html,body{width:100%;height:100%;overflow:hidden;background:#eef1ef;color:#eef5f
 
 
 @media(max-width:760px){.map-stage{height:calc(100vw * .635);min-height:250px;max-height:430px}}
+
+/* RESQ monitoring wall — dominant map, quiet instrumentation. */
+:root{
+ --ink:#071a18;
+ --panel:rgba(5,24,23,.76);
+ --panel2:rgba(5,22,22,.82);
+ --line:rgba(157,209,192,.17);
+ --white:#eef7ef;
+ --muted:#a3c0b4;
+ --dim:#78968a;
+ --amber:#e7b45d;
+ --cyan:#68d8c0;
+ --green:#b8e77d;
+ --red:#ff656d;
+ --mono:"IBM Plex Mono",monospace;
+ --sans:"IBM Plex Sans",sans-serif;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--white);font-family:var(--sans)}
+.app{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;min-height:620px;overflow:hidden;background:#071817}
+.topbar{position:absolute;z-index:40;inset:0 0 auto;height:54px;min-height:54px;padding:0 20px;background:linear-gradient(180deg,rgba(3,17,17,.91),rgba(3,17,17,.68));border:0;border-bottom:1px solid rgba(142,201,180,.2);box-shadow:0 5px 22px rgba(0,10,9,.14);backdrop-filter:blur(17px) saturate(145%);-webkit-backdrop-filter:blur(17px) saturate(145%);pointer-events:auto}
+.brandline{gap:12px}.brand-symbol{width:31px;height:31px;border:1px solid rgba(231,180,93,.55);border-radius:2px;color:#f1c875;background:rgba(231,180,93,.06);box-shadow:none}
+.wordmark{font-family:var(--sans);font-size:18px;font-weight:700;letter-spacing:-.04em;color:#f0f6ed}.wordmark span{color:#f2c45d}
+.top-right{gap:19px}.status-unit{gap:8px}.status-unit strong{font:500 9px var(--mono);letter-spacing:.015em;color:#f0f6ec}
+.status-unit .micro{font:500 7px var(--mono);letter-spacing:.11em;color:#91ada1}
+.indicator{width:6px;height:6px;background:#b8e77d;box-shadow:0 0 0 3px rgba(184,231,125,.12),0 0 11px rgba(184,231,125,.5)}
+.mode-select{background-color:rgba(9,35,32,.82);border-color:rgba(133,196,172,.28);color:#e5f2e9}
+.icon-btn{background:rgba(8,34,31,.65);border-color:rgba(155,206,187,.2);color:#d8eee2}
+.control-layout{position:absolute;inset:0;display:block;height:100%;min-height:0;padding:0;overflow:hidden;background:#071817;pointer-events:none}
+.map-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;flex:none;border:0;border-radius:0;background:#eef1ef;box-shadow:none;overflow:hidden;pointer-events:auto}
+#map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#eef1ef!important}
+#mapImageFrame{width:1402px;height:891px}
+#mapBaseImage{width:1402px;height:891px;image-rendering:auto;object-fit:fill}
+#mapOverlay{width:1402px!important;height:891px!important}
+#mapMarkers{width:1402px!important;height:891px!important}
+.control-room{position:absolute;z-index:22;inset:68px 14px 116px;display:grid;grid-template-columns:minmax(220px,248px) minmax(0,1fr) minmax(235px,270px);grid-template-rows:94px 144px minmax(122px,1fr);gap:9px;min-width:0;pointer-events:none}
+.control-room>.panel,.control-room>.sensor-dock{min-width:0;pointer-events:auto}
+.panel,.sensor-dock{position:relative;overflow:hidden;border:1px solid rgba(151,210,190,.19);border-radius:5px;background:linear-gradient(135deg,rgba(5,27,25,.82),rgba(4,22,23,.68));box-shadow:0 10px 32px rgba(0,11,10,.17),inset 0 1px 0 rgba(220,255,233,.065);backdrop-filter:blur(11px) saturate(135%);-webkit-backdrop-filter:blur(11px) saturate(135%)}
+.panel:before,.sensor-dock:before{content:"";position:absolute;z-index:2;left:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(104,216,192,.72),rgba(104,216,192,.06) 58%,transparent);pointer-events:none}
+.panel-head,.sensor-head{position:relative;height:31px;padding:0 11px;border-bottom:1px solid rgba(153,203,185,.14);background:linear-gradient(90deg,rgba(85,178,151,.08),transparent 78%)}
+.panel-title{font:500 7px var(--mono);letter-spacing:.13em;color:#e0f2e7}
+.panel-sub,.micro{font:400 6.5px var(--mono);letter-spacing:.07em;color:#93b2a5}
+.panel .pill{border-color:rgba(184,231,125,.3);border-radius:2px;color:#c9ee92;background:rgba(184,231,125,.075)}
+.aircraft-card{grid-column:1;grid-row:1;height:94px;min-height:94px;flex:none}
+.right-flight{grid-column:1;grid-row:2;height:144px;min-height:144px;flex:none}
+.navigation-panel{grid-column:1;grid-row:3;align-self:start;height:126px;min-height:126px;flex:none}
+.people-panel{grid-column:3;grid-row:1;height:94px;min-height:94px;flex:none}
+.location-panel{grid-column:3;grid-row:2;height:144px;min-height:144px;flex:none;overflow:hidden}
+.log-panel{grid-column:3;grid-row:3;align-self:start;height:188px;min-height:188px;flex:none}
+.aircraft-main{padding:5px 9px;grid-template-columns:53px 1fr;gap:8px}
+.drone-graphic{height:51px;border:1px solid rgba(116,190,164,.16);border-radius:3px;background:rgba(4,19,19,.52)}
+.drone-graphic svg{width:47px;height:39px;stroke:#b9d7c6}
+.aircraft-name{font-size:8px;line-height:1.15;color:#f1f8ed;letter-spacing:.025em}
+.aircraft-sub{margin-top:2px;font:6px var(--mono);color:#96b7a6}
+.specs{gap:3px;margin-top:5px}.spec{font:6px var(--mono);color:#9db8aa}.spec b{font:500 6px var(--mono);color:#e7f4e8}
+.flight-grid{padding:7px;gap:6px}
+.flight-read{min-height:0;padding:7px 8px;border-radius:3px;border:1px solid rgba(132,195,171,.15);background:rgba(0,14,14,.44);box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.flight-read .micro{font-size:6px;color:#9ab6a9}
+.flight-read strong{display:block;margin-top:4px;font:500 18px/1.05 var(--mono);font-variant-numeric:tabular-nums;color:#eff9eb}
+.flight-read strong small{font:400 8px var(--mono);color:#b5d2c0}
+.battery-track{height:2px;margin-top:6px;background:rgba(155,187,168,.2)}.battery-track i{background:#b8e77d}
+.people-body{padding:7px 11px}
+.people-total{align-items:center}.people-total strong{font:500 30px/.95 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.06em;color:#f4faeb}
+.people-caption{font:6px var(--mono);letter-spacing:.08em;color:#99b6a8}
+.people-total>div:last-child{line-height:1.35}
+.nav-body{padding:8px 10px;grid-template-columns:78px 1fr;gap:10px}
+.compass{width:76px;height:76px;border-color:rgba(137,191,166,.24);background:repeating-conic-gradient(from 0deg,rgba(128,199,167,.17) 0deg 1deg,transparent 1deg 15deg)}
+.compass:before{border-color:rgba(153,209,180,.14)}.direction{color:#c8dfd1;font:6px var(--mono)}
+.needle{background:linear-gradient(#ff7e7e 0 50%,#b3e6d0 50%)}
+.nav-value{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:#f1f8ed}
+.nav-value small{font:400 7px var(--mono);color:#a9c7b7}
+.log-list{padding:2px 10px;max-height:calc(100% - 32px);overflow:auto}
+.log-item{gap:7px;padding:6px 0;border-bottom:1px solid rgba(141,193,168,.1)}
+.log-dot{width:5px;height:5px;background:#b8e77d;box-shadow:0 0 7px rgba(184,231,125,.25)}
+.log-dot.alert{background:#efba61}
+.log-copy{font:400 7px/1.35 var(--sans);color:#e2f0e7}.log-copy small{font:400 6px var(--mono);color:#90aea0;margin-top:2px}
+.location-list{padding:2px 10px;max-height:calc(100% - 32px);overflow:auto}
+.location-item{padding:5px 1px;grid-template-columns:19px 1fr auto;gap:7px;border-color:rgba(146,194,171,.1)}
+.loc-number{width:17px;height:17px;border-radius:50%;font:6px var(--mono);background:rgba(255,91,100,.12);border:1px solid rgba(255,117,123,.38);color:#ffb6b7}
+.loc-name{font:500 7px var(--sans);color:#e8f5eb}
+.loc-coord{font:400 5.5px var(--mono);color:#90aea0}.loc-state{font:500 6px var(--mono);color:#b8e77d}
+.sensor-dock{position:absolute;left:14px;right:14px;bottom:12px;z-index:25;width:auto;height:92px;min-height:92px;grid-column:auto;grid-row:auto;border-radius:5px;background:linear-gradient(100deg,rgba(4,23,23,.87),rgba(5,27,25,.81) 48%,rgba(3,19,21,.88));border-color:rgba(141,202,177,.2)}
+.sensor-head{height:27px;min-height:27px;padding:0 11px;background:linear-gradient(90deg,rgba(102,214,183,.09),transparent 62%)}
+.sensor-head-left{display:flex;gap:9px;align-items:center}.sensor-head-right{gap:9px}
+.feed-badge{border-color:rgba(112,214,187,.22);border-radius:2px;background:rgba(75,197,164,.07);color:#a8ecd4;font:500 5.8px var(--mono)}
+.health-chip{font:400 5.8px var(--mono);color:#a2c1b1}
+.health-chip b{font:500 6px var(--mono);color:#eff5e8}
+.sensor-grid{grid-template-columns:repeat(7,minmax(0,1fr));height:calc(100% - 27px)}
+.sensor{min-width:0;padding:7px 9px 5px;border-right:1px solid rgba(132,195,171,.12);display:flex;flex-direction:column;justify-content:center}
+.sensor-label{font:400 6px var(--mono);letter-spacing:.06em;color:#a6c4b5;min-height:0}
+.sensor-value{font:500 16px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:#f4faed;margin-top:5px}
+.sensor-value small{font:400 6.5px var(--mono);color:#aed1bd}
+.sensor-note{font:400 5.5px var(--mono);color:#8eab9c;margin-top:4px}
+.map-context{position:absolute;z-index:30;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+.map-action{height:25px;padding:0 10px;border:1px solid rgba(110,202,174,.26);border-radius:3px;background:rgba(4,24,23,.76);color:#c2e9d2;font:500 6px var(--mono);letter-spacing:.09em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,10,9,.12)}
+.map-action:hover,.map-action.active{background:rgba(5,37,31,.89);color:#e6f5d4;border-color:rgba(184,231,125,.43)}
+.map-key{position:absolute;z-index:30;left:50%;right:auto;bottom:103px;transform:translateX(-50%);display:flex;gap:13px;padding:6px 10px;border:1px solid rgba(132,198,174,.17);border-radius:3px;background:rgba(4,23,23,.72);color:#d4e8d9;box-shadow:0 5px 18px rgba(0,9,8,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+.key-item{font:400 5.8px var(--mono);letter-spacing:.06em}.key-dot{background:#ff626b;box-shadow:0 0 0 3px rgba(255,98,107,.16)}
+.key-aircraft{background:#e8b968;border-color:#e8b968}.key-line{border-top-color:#a7e1c2}
+.aircraft-pin{border-color:#f2c778;background:radial-gradient(circle,#17362e 0 46%,#071a18 48%);color:#f6d28d;box-shadow:0 0 0 5px rgba(231,180,93,.23),0 0 19px rgba(231,180,93,.45)}
+.survivor-launch-dot{width:11px;height:11px;border:1.4px solid #fff8f3;background:#ff5865;box-shadow:0 0 0 3px rgba(255,88,101,.18),0 0 12px rgba(255,88,101,.56);animation:survivorSignal 2s ease-in-out infinite}
+.survivor-launch-dot:after{border-color:rgba(255,120,128,.9)}
+@keyframes survivorSignal{0%,100%{box-shadow:0 0 0 2px rgba(255,88,101,.14),0 0 8px rgba(255,88,101,.4)}50%{box-shadow:0 0 0 5px rgba(255,88,101,.1),0 0 15px rgba(255,88,101,.62)}}
+.map-popover{background:rgba(4,24,22,.96);border:1px solid rgba(231,180,93,.5);border-radius:3px;box-shadow:0 10px 25px rgba(0,0,0,.22);backdrop-filter:blur(10px)}
+.map-popover strong{color:#edc278}.map-popover small{color:#c2d8c9}
+@media(max-width:1120px){
+ .control-room{grid-template-columns:minmax(200px,220px) minmax(0,1fr) minmax(210px,230px);inset:66px 10px 114px;gap:7px}
+ .sensor-dock{left:10px;right:10px}.sensor{padding-inline:6px}.sensor-value{font-size:14px}
+ .topbar{padding-inline:14px}.top-right{gap:11px}
+ .feed-badge,.health-chip{font-size:5.2px}
+}
+@media(max-width:760px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ .app{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+ .topbar{position:sticky;top:0;inset:auto;flex:0 0 56px;height:56px;min-height:56px;padding-inline:11px}
+ .top-right{gap:6px}.top-right>.status-unit:first-child,.flight-mode-unit{display:none}
+ .control-layout{position:relative;inset:auto;height:auto;min-height:0;overflow:visible;background:#071817}
+ .map-stage{position:relative;inset:auto;height:calc(100vw * .635);min-height:250px;max-height:380px;border:0}
+ .control-room{position:relative;inset:auto;margin:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:8px}
+ .aircraft-card{grid-column:1;grid-row:1;height:102px;min-height:102px}
+ .people-panel{grid-column:2;grid-row:1;height:102px;min-height:102px}
+ .right-flight{grid-column:1 / -1;grid-row:2;height:144px;min-height:144px}
+ .navigation-panel{grid-column:1;grid-row:3;height:126px;min-height:126px}
+ .location-panel{grid-column:2;grid-row:3;height:210px;min-height:210px}
+ .log-panel{grid-column:1 / -1;grid-row:4;height:176px;min-height:176px}
+ .sensor-dock{position:relative;left:auto;right:auto;bottom:auto;grid-column:1 / -1;grid-row:5;width:auto;height:auto;min-height:0;margin-top:0}
+ .sensor-head{height:auto;min-height:36px;padding:7px 9px;align-items:flex-start;gap:5px}
+ .sensor-head-right{flex-wrap:wrap;justify-content:flex-end;gap:5px}
+ .sensor-grid{height:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sensor{min-height:67px;padding:9px;border-bottom:1px solid rgba(132,195,171,.12)}
+ .sensor:nth-child(2n){border-right:0}.sensor:nth-child(7){border-bottom:0}
+ .sensor-value{font-size:15px}
+ .map-context{top:8px;left:9px;transform:none;gap:5px}
+ .map-action{height:23px;padding-inline:7px;font-size:5.5px}
+ .map-key{left:50%;bottom:7px;gap:8px;padding:5px 7px;transform:translateX(-50%)}
+ .key-item{font-size:5px}
+}
+@media(max-width:390px){
+ .brand-symbol{display:none}.wordmark{font-size:15px}
+ .system-mode-unit .micro{font-size:5px}.mode-select{min-width:94px;max-width:106px}
+ .sensor-head-left .panel-sub{display:none}
+ .health-chip{font-size:5px}
+ .location-panel{height:220px;min-height:220px}
+}
+@media(max-height:760px) and (min-width:761px){
+ .topbar{height:49px;min-height:49px}
+ .control-room{inset:60px 12px 101px;grid-template-rows:82px 126px minmax(116px,1fr);gap:7px}
+ .aircraft-card,.people-panel{height:82px;min-height:82px}
+ .right-flight,.location-panel{height:126px;min-height:126px}
+ .sensor-dock{height:83px;min-height:83px;bottom:10px}
+ .sensor-head{height:23px;min-height:23px}.sensor-grid{height:calc(100% - 23px)}
+ .sensor{padding-top:4px;padding-bottom:4px}
+ .map-key{bottom:94px}
+}
+@media(prefers-reduced-motion:reduce){
+ .survivor-launch-dot,.survivor-launch-dot:after,.aircraft-pin,.aircraft-pin:after{animation:none}
+}
+@media(prefers-reduced-transparency:reduce){
+ .topbar,.panel,.sensor-dock,.map-key,.map-action{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(4,21,21,.96)}
+}
+
 </style>
 </head>
 <body>
@@ -422,7 +582,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#eef1ef;color:#eef5f
  <section class="map-stage" aria-label="Mission area map">
   <div id="map" aria-label="Mission map from the supplied campus map image">
    <div id="mapImageFrame">
-    <img id="mapBaseImage" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KvTGW9f1XcwOxz7suYcMANrtUj/aae82a1c-2e49-42f1-ae03-ac46cec492ad.webp" alt="Campus map" draggable="false">
+    <img id="mapBaseImage" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KvTGW9f1XcwOxz7suYcMANrtUj/b30a379b-80ce-4d12-b09a-5463db8ade55.webp" alt="Campus map" draggable="false">
     <svg id="mapOverlay" class="map-overlay" viewBox="0 0 1402 891" preserveAspectRatio="none" aria-hidden="true"><path id="plannedRoute" class="planned-route"></path><path id="activeRoute" class="active-route"></path></svg>
     <div id="mapMarkers"></div>
    </div>
@@ -488,7 +648,7 @@ let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,ro
 const mapEl=$("map"),svg=$("mapOverlay"),mapFrame=$("mapImageFrame"),mapBaseImage=$("mapBaseImage");
 function syncMapFrame(){
  const rect=mapEl.getBoundingClientRect();
- const scale=Math.min(rect.width/1402,rect.height/891);
+ const scale=Math.max(rect.width/1402,rect.height/891);
  mapFrame.style.transform="translate(-50%,-50%) scale("+scale+")";
 }
 /* The uploaded map image is the fixed geographic reference. */
