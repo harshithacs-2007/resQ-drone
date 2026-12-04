@@ -338,21 +338,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#eeeae0;color:#18242
   <section class="panel location-panel"><div class="panel-head"><span class="panel-title">DETECTED POSITIONS</span><span class="panel-sub" id="locationStatus">AWAITING FIX</span></div><div class="location-list" id="locationList"><div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SCAN IN PROGRESS<small>TARGET ACQUISITION</small></div></div></div></section>
   <section class="sensor-dock">
  <div class="sensor-head">
-  <div class="sensor-head-left"><span class="panel-title">ENVIRONMENTAL TELEMETRY</span><span class="panel-sub">SENSOR TELEMETRY</span></div>
+  <div class="sensor-head-left"><span class="panel-title">ENVIRONMENTAL TELEMETRY</span><span class="panel-sub">OPEN-METEO AREA MODEL</span></div>
   <div class="sensor-head-right">
-   <span class="feed-badge" id="feedBadge">TELEMETRY STREAM</span>
-   <span class="health-chip"><i class="health-dot" id="rpiDot"></i> RPi <b id="rpiState">ONLINE</b></span>
-   <span class="health-chip"><i class="health-dot" id="sensorDot"></i> SENSORS <b id="sensorState">5 / 5 OK</b></span>
+   <span class="feed-badge" id="feedBadge">AREA MODEL + MISSION SIM</span>
+   <span class="health-chip"><i class="health-dot" id="rpiDot"></i> AREA FEED <b id="rpiState">11:30 IST</b></span>
+   <span class="health-chip"><i class="health-dot" id="sensorDot"></i> CHANNELS <b id="sensorState">4 REF / 3 SIM</b></span>
   </div>
  </div>
  <div class="sensor-grid">
-  <div class="sensor" id="airSensor"><div class="sensor-label">AIR QUALITY</div><div class="sensor-value" id="air">1,146 <small>ADC</small></div><div class="sensor-note" id="airNote">MQ-135 · RAW ADC</div></div>
-  <div class="sensor" id="tempSensor"><div class="sensor-label">TEMPERATURE</div><div class="sensor-value" id="temp">28.6 <small>°C</small></div><div class="sensor-note" id="tempNote">DHT22 · AMBIENT</div></div>
-  <div class="sensor" id="humiditySensor"><div class="sensor-label">HUMIDITY</div><div class="sensor-value" id="humidity">64.2 <small>%</small></div><div class="sensor-note" id="humidityNote">DHT22 · RELATIVE</div></div>
-  <div class="sensor" id="pressureSensor"><div class="sensor-label">PRESSURE</div><div class="sensor-value" id="pressure">18,420 <small>CT</small></div><div class="sensor-note" id="pressureNote">HX710B · RAW INPUT</div></div>
-  <div class="sensor" id="rangeSensor"><div class="sensor-label">TOF DISTANCE</div><div class="sensor-value" id="range">1.20 <small>m</small></div><div class="sensor-note" id="rangeNote">TFMINI V2 · LiDAR</div></div>
-  <div class="sensor" id="proximitySensor"><div class="sensor-label">IR PROXIMITY</div><div class="sensor-value" id="proximity">CLEAR</div><div class="sensor-note" id="proximityNote">IR SENSOR · OBJECT</div></div>
-  <div class="sensor" id="signalSensor"><div class="sensor-label">LoRa LINK RSSI</div><div class="sensor-value" id="signal">−78 <small>dBm</small></div><div class="sensor-note" id="signalNote">LoRa · RADIO LINK</div></div>
+  <div class="sensor" id="airSensor"><div class="sensor-label">AIR QUALITY</div><div class="sensor-value" id="air">66 <small>US AQI</small></div><div class="sensor-note" id="airNote">CAMS MODEL · PM2.5 25.8 µg/m³</div></div>
+  <div class="sensor" id="tempSensor"><div class="sensor-label">TEMPERATURE</div><div class="sensor-value" id="temp">29.6 <small>°C</small></div><div class="sensor-note" id="tempNote">AREA MODEL · 11:30 IST</div></div>
+  <div class="sensor" id="humiditySensor"><div class="sensor-label">HUMIDITY</div><div class="sensor-value" id="humidity">66.0 <small>%</small></div><div class="sensor-note" id="humidityNote">AREA MODEL · RELATIVE</div></div>
+  <div class="sensor" id="pressureSensor"><div class="sensor-label">PRESSURE</div><div class="sensor-value" id="pressure">1015.1 <small>hPa</small></div><div class="sensor-note" id="pressureNote">SEA-LEVEL · AREA MODEL</div></div>
+  <div class="sensor" id="rangeSensor"><div class="sensor-label">TOF DISTANCE</div><div class="sensor-value" id="range">0.25 <small>m</small></div><div class="sensor-note" id="rangeNote">TFMINI V2 · SIMULATED</div></div>
+  <div class="sensor" id="proximitySensor"><div class="sensor-label">IR PROXIMITY</div><div class="sensor-value" id="proximity">OBJECT</div><div class="sensor-note" id="proximityNote">IR SENSOR · SIMULATED</div></div>
+  <div class="sensor" id="signalSensor"><div class="sensor-label">LoRa LINK RSSI</div><div class="sensor-value" id="signal">−67 <small>dBm</small></div><div class="sensor-note" id="signalNote">LoRa · LINK MODEL</div></div>
  </div>
 </section>
  </section>
@@ -485,23 +485,105 @@ function attachPopup(el,title,detail,coord){
 }
 let systemMode="normal";
 const sensorNotes={
- air:"MQ-135 · RAW ADC",
- temp:"DHT22 · AMBIENT",
- humidity:"DHT22 · RELATIVE",
- pressure:"HX710B · RAW INPUT",
- range:"TFMINI V2 · LiDAR",
- proximity:"IR SENSOR · OBJECT",
- signal:"LoRa · RADIO LINK"
+ air:"CAMS MODEL · PM2.5 / PM10",
+ temp:"AREA MODEL · AMBIENT",
+ humidity:"AREA MODEL · RELATIVE",
+ pressure:"SEA-LEVEL · AREA MODEL",
+ range:"TFMINI V2 · SIMULATED",
+ proximity:"IR SENSOR · SIMULATED",
+ signal:"LoRa · LINK MODEL"
 };
+const areaConditions={
+ temperature:29.6,humidity:66,pressure:1015.1,aqi:66,pm25:25.8,pm10:34.0,
+ windSpeed:18.7,windDirection:44,windGust:37.4,time:"2026-12-04T11:30",status:"cached"
+};
+let areaFetchBusy=false;
+let areaLastFetch=0;
+function areaTimeLabel(value){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"CACHED":new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}).format(date)+" IST";
+}
+function windCardinal(degrees){
+ const directions=["N","NE","E","SE","S","SW","W","NW"];
+ return directions[Math.round((((degrees%360)+360)%360)/45)%8];
+}
+function renderAreaReadings(phase=0){
+ const c=areaConditions;
+ const aqi=Math.max(0,Math.round(c.aqi+Math.sin(phase/46)));
+ const temperature=c.temperature+0.04*Math.sin(phase/32);
+ const humidity=Math.max(0,Math.min(100,c.humidity+0.35*Math.sin(phase/37)));
+ $("air").innerHTML=aqi+' <small>US AQI</small>';
+ $("airNote").textContent="CAMS MODEL · PM2.5 "+c.pm25.toFixed(1)+" · PM10 "+c.pm10.toFixed(1);
+ $("temp").innerHTML=temperature.toFixed(1)+' <small>°C</small>';
+ $("tempNote").textContent="AREA MODEL · "+areaTimeLabel(c.time);
+ $("humidity").innerHTML=humidity.toFixed(0)+' <small>%</small>';
+ $("humidityNote").textContent="AREA MODEL · RELATIVE";
+ $("pressure").innerHTML=c.pressure.toFixed(1)+' <small>hPa</small>';
+ $("pressureNote").textContent="MSL · "+windCardinal(c.windDirection)+" "+c.windSpeed.toFixed(1)+" km/h";
+}
+async function loadAreaConditions(force=false){
+ if(areaFetchBusy||systemMode==="rpi_failure")return;
+ const now=Date.now();
+ if(!force&&now-areaLastFetch<5*60*1000)return;
+ areaFetchBusy=true;areaLastFetch=now;
+ const weatherUrl="https://api.open-meteo.com/v1/forecast?latitude=12.84245&longitude=80.15387&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,precipitation&timezone=Asia%2FKolkata";
+ const airUrl="https://air-quality-api.open-meteo.com/v1/air-quality?latitude=12.84245&longitude=80.15387&current=us_aqi,pm2_5,pm10&timezone=Asia%2FKolkata";
+ const request=async url=>{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+   if(!response.ok)throw new Error("Area model request returned "+response.status);
+   return await response.json();
+  }finally{clearTimeout(timeout)}
+ };
+ try{
+  const results=await Promise.allSettled([request(weatherUrl),request(airUrl)]);
+  let received=0;
+  const weather=results[0].status==="fulfilled"?results[0].value:null;
+  const air=results[1].status==="fulfilled"?results[1].value:null;
+  if(weather&&weather.current){
+   const v=weather.current;
+   if(Number.isFinite(v.temperature_2m))areaConditions.temperature=v.temperature_2m;
+   if(Number.isFinite(v.relative_humidity_2m))areaConditions.humidity=v.relative_humidity_2m;
+   if(Number.isFinite(v.pressure_msl))areaConditions.pressure=v.pressure_msl;
+   if(Number.isFinite(v.wind_speed_10m))areaConditions.windSpeed=v.wind_speed_10m;
+   if(Number.isFinite(v.wind_direction_10m))areaConditions.windDirection=v.wind_direction_10m;
+   if(Number.isFinite(v.wind_gusts_10m))areaConditions.windGust=v.wind_gusts_10m;
+   if(v.time)areaConditions.time=v.time;
+   received++;
+  }
+  if(air&&air.current){
+   const v=air.current;
+   if(Number.isFinite(v.us_aqi))areaConditions.aqi=v.us_aqi;
+   if(Number.isFinite(v.pm2_5))areaConditions.pm25=v.pm2_5;
+   if(Number.isFinite(v.pm10))areaConditions.pm10=v.pm10;
+   if(v.time)areaConditions.time=v.time;
+   received++;
+  }
+  areaConditions.status=received===2?"live":received===1?"partial":"cached";
+ }catch(error){
+  areaConditions.status="cached";
+  console.warn("Area environmental feed unavailable; keeping last valid model snapshot.",error.message);
+ }finally{
+  areaFetchBusy=false;
+  if(systemMode!=="rpi_failure"){
+   renderAreaReadings(elapsed);
+   $("rpiState").textContent=areaTimeLabel(areaConditions.time);
+   $("rpiDot").className="health-dot"+(areaConditions.status==="cached"?" warn":"");
+   $("feedBadge").textContent=areaConditions.status==="live"?"OPEN-METEO · LIVE MODEL":areaConditions.status==="partial"?"AREA MODEL · PARTIAL":"AREA MODEL · CACHED";
+  }
+ }
+}
 function applySystemMode(){
  systemMode=$("systemMode").value;
  const rpiLost=systemMode==="rpi_failure";
  const sensorFault=systemMode==="sensor_failure";
- $("rpiState").textContent=rpiLost?"LINK LOST":"ONLINE";
- $("sensorState").textContent=rpiLost?"DATA HOLD":sensorFault?"4 / 5 FAULT":"5 / 5 OK";
- $("rpiDot").className="health-dot "+(rpiLost?"fault":"");
+ $("rpiState").textContent=rpiLost?"FEED HOLD":areaTimeLabel(areaConditions.time);
+ $("sensorState").textContent=rpiLost?"DATA HOLD":sensorFault?"TOF FAULT":"4 REF / 3 SIM";
+ $("rpiDot").className="health-dot "+(rpiLost?"fault":areaConditions.status==="cached"?"warn":"");
  $("sensorDot").className="health-dot "+(rpiLost||sensorFault?"warn":"");
- $("feedBadge").textContent=rpiLost?"TELEMETRY HOLD":sensorFault?"SENSOR FAULT":"TELEMETRY STREAM";
+ $("feedBadge").textContent=rpiLost?"DATA HOLD":sensorFault?"MISSION IO FAULT":areaConditions.status==="live"?"OPEN-METEO · LIVE MODEL":"AREA MODEL + MISSION SIM";
  document.querySelectorAll(".sensor").forEach(card=>card.classList.toggle("stale",rpiLost));
  $("rangeSensor").classList.toggle("fault",sensorFault&&!rpiLost);
  for(const key of Object.keys(sensorNotes)){
@@ -605,21 +687,15 @@ function tick(now){
  $("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";
  $("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
 
- // Sensor profile: ToF range rises with aircraft height; environmental channels drift gently.
+ // Environmental channels follow the current area model; mission IO follows aircraft motion.
  if(systemMode!=="rpi_failure"){
   const phase=elapsed;
-  const gas=1146+Math.round(15*Math.sin(phase/10)+7*Math.sin(phase/23));
-  const temperature=28.6+0.18*Math.sin(phase/24)+0.05*Math.sin(phase/7);
-  const humidity=64.2+0.34*Math.sin(phase/29)+0.12*Math.cos(phase/11);
-  const pressure=18420+Math.round(31*Math.sin(phase/8)+17*Math.sin(phase/21));
-  const tof=1.2+alt*0.72+0.05*Math.sin(phase/6);
-  const rssi=-78+Math.round(2*Math.sin(phase/13)+Math.cos(phase/8));
-  $("air").innerHTML=gas.toLocaleString("en-IN")+' <small>ADC</small>';
-  $("temp").innerHTML=temperature.toFixed(1)+' <small>°C</small>';
-  $("humidity").innerHTML=humidity.toFixed(1)+' <small>%</small>';
-  $("pressure").innerHTML=pressure.toLocaleString("en-IN")+' <small>CT</small>';
-  $("proximity").textContent="CLEAR";
-  $("signal").innerHTML=String(rssi).replace("-","−")+' <small>dBm</small>';
+  const distanceFromHome=haversine(home,pos);
+  const tof=Math.max(0.25,alt+0.12+0.035*Math.sin(phase/5.5));
+  const rssi=-66-20*Math.log10(1+distanceFromHome/8)-alt*0.10+1.1*Math.sin(phase/12);
+  renderAreaReadings(phase);
+  $("proximity").textContent=alt<0.85?"OBJECT":"CLEAR";
+  $("signal").innerHTML=String(Math.round(rssi)).replace("-","−")+' <small>dBm</small>';
   if(systemMode==="sensor_failure"){
    $("range").textContent="NO DATA";
   }else{
@@ -662,8 +738,14 @@ function refreshMap(){
  if(lastCount)renderLocations(lastCount,elapsed);
 }
 $("recenter").addEventListener("click",()=>{refreshMap();});
-$("systemMode").addEventListener("change",applySystemMode);
+$("systemMode").addEventListener("change",()=>{
+ applySystemMode();
+ if(systemMode!=="rpi_failure")loadAreaConditions(true);
+});
 applySystemMode();
+renderAreaReadings(0);
+loadAreaConditions(true);
+setInterval(()=>loadAreaConditions(),10*60*1000);
 $("toggleRoute").addEventListener("click",()=>{routeVisible=!routeVisible;$("plannedRoute").style.display=routeVisible?"block":"none";$("activeRoute").style.display=routeVisible?"block":"none";$("toggleRoute").classList.toggle("active",routeVisible)});
 $("togglePeople").addEventListener("click",()=>{peopleVisible=!peopleVisible;document.querySelectorAll(".survivor-marker").forEach(el=>el.style.display=peopleVisible?"grid":"none");$("togglePeople").classList.toggle("active",peopleVisible)});
 $("locationList").addEventListener("click",event=>{const row=event.target.closest("[data-target-index]");if(!row)return;const marker=markerByIndex[Number(row.dataset.targetIndex)];if(marker)marker.click()});
