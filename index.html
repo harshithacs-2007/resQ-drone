@@ -73,7 +73,16 @@
 .aircraft-card,.right-flight,.navigation-panel,.people-panel,.location-panel,.log-panel,.sensor-dock{animation:console-reveal .58s cubic-bezier(.2,.75,.22,1) both}
 .aircraft-card{animation-delay:40ms}.people-panel{animation-delay:80ms}.right-flight{animation-delay:120ms}.location-panel{animation-delay:160ms}.navigation-panel{animation-delay:200ms}.log-panel{animation-delay:240ms}.sensor-dock{animation-delay:300ms}
 @media(prefers-reduced-motion:reduce){.aircraft-card,.right-flight,.navigation-panel,.people-panel,.location-panel,.log-panel,.sensor-dock{animation:none}}
-</style></head>
+
+@media(max-width:760px){
+ .control-room .aircraft-card{grid-column:1!important;grid-row:1!important}
+ .control-room .people-panel{grid-column:2!important;grid-row:1!important}
+ .control-room .right-flight{grid-column:1/-1!important;grid-row:2!important}
+ .control-room .navigation-panel{grid-column:1!important;grid-row:3!important}
+ .control-room .log-panel{grid-column:2!important;grid-row:3!important}
+ .control-room .location-panel{grid-column:1/-1!important;grid-row:4!important}
+ .control-room .sensor-dock{grid-column:1/-1!important;grid-row:5!important}
+}</style></head>
 <body>
 
 <div class="app">
