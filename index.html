@@ -992,6 +992,15 @@ let lastTerminalSecond=-1;
 let terminalLastPersonCount=0;
 let terminalBooted=false;
 let terminalFinished=false;
+let terminalLaunchCommandShown=false;
+const terminalMilestones=[
+ {at:8,text:"CLIMB CHECK | ALTITUDE 1.5 m AGL",kind:"info"},
+ {at:10,text:"CLIMB CHECK | ALTITUDE 3.0 m AGL",kind:"info"},
+ {at:14,text:"CLIMB CHECK | ALTITUDE 5.0 m AGL",kind:"info"},
+ {at:23,text:"SEARCH ALTITUDE REACHED | SCAN PASS ACTIVE",kind:"ok"},
+ {at:70,text:"ALTITUDE CHECK | 9.0 m AGL",kind:"info"}
+];
+const terminalMilestonesShown=new Set();
 const terminalLaunchOffsets=[[-2,-1],[2,-1],[-1,2],[1,2],[0,0]];
 function terminalTimestamp(seconds){
  const whole=Math.max(0,Math.floor(seconds));
@@ -1046,7 +1055,8 @@ function renderTerminalOutput(time,altitude,groundDistance,rows){
  const stamp=terminalTimestamp(time);
  if(second!==lastTerminalSecond){
   lastTerminalSecond=second;
-  if(second===5){
+  if(second>=5&&!terminalLaunchCommandShown){
+   terminalLaunchCommandShown=true;
    appendTerminalLine("");
    appendTerminalCommand(".\\start-mission.ps1");
    appendTerminalLine("[00:05] ARM REQUEST ACCEPTED", "info");
@@ -1061,12 +1071,13 @@ function renderTerminalOutput(time,altitude,groundDistance,rows){
    const rangeText=systemMode==="rpi_failure"||systemMode==="sensor_failure"?"NO DATA":groundDistance.toFixed(2)+" m";
    appendTerminalLine("["+stamp+"] TELEMETRY | PRESSURE "+pressureText+" | CO2-EQV* "+co2Text+" | GROUND RANGE "+rangeText+" | ALT "+altitude.toFixed(1)+" m", "telemetry");
   }
-  if(second===8)appendTerminalLine("[00:08] CLIMB CHECK | ALTITUDE 1.5 m AGL", "info");
-  if(second===10)appendTerminalLine("[00:10] CLIMB CHECK | ALTITUDE 3.0 m AGL", "info");
-  if(second===14)appendTerminalLine("[00:14] CLIMB CHECK | ALTITUDE 5.0 m AGL", "info");
-  if(second===23)appendTerminalLine("[00:23] SEARCH ALTITUDE REACHED | SCAN PASS ACTIVE", "ok");
-  if(second===70)appendTerminalLine("[01:10] ALTITUDE CHECK | 9.0 m AGL", "info");
-  if(second===125&&!terminalFinished){
+  for(const milestone of terminalMilestones){
+   if(second>=milestone.at&&!terminalMilestonesShown.has(milestone.at)){
+    terminalMilestonesShown.add(milestone.at);
+    appendTerminalLine("["+terminalTimestamp(milestone.at)+"] "+milestone.text,milestone.kind);
+   }
+  }
+  if(second>=125&&!terminalFinished){
    terminalFinished=true;
    appendTerminalLine("[02:05] LANDING CONFIRMED | AIRCRAFT DISARMED", "ok");
    appendTerminalLine("");
