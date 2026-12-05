@@ -751,7 +751,214 @@ html,body,.app,.control-layout{background:#07101f;color:var(--white)}
 @media(prefers-reduced-motion:reduce){.panel:after,.sensor-dock:after{animation:none}}
 @media(prefers-reduced-transparency:reduce){.panel,.sensor-dock{background:rgba(6,18,37,.97)}}
 
+
+/* AETHER COMMAND / cinematic flight HUD */
+:root{
+ --ink:#050b18;
+ --panel:rgba(5,15,34,.78);
+ --panel2:rgba(6,19,42,.86);
+ --line:rgba(79,208,255,.28);
+ --white:#f4f8ff;
+ --muted:#b7c9e0;
+ --dim:#7d94b3;
+ --amber:#ffc86e;
+ --cyan:#5ce7ff;
+ --violet:#9b8cff;
+ --green:#8dffd0;
+ --red:#ff526b;
+ --display:"Orbitron","IBM Plex Mono",monospace;
+ --sans:"Space Grotesk","IBM Plex Sans",sans-serif;
+}
+html,body,.app,.control-layout{background:#050b18;color:var(--white)}
+body{background-image:radial-gradient(ellipse at 50% -25%,rgba(29,92,174,.24),transparent 52%),radial-gradient(ellipse at 92% 82%,rgba(92,74,184,.08),transparent 35%)}
+.topbar{
+ background:linear-gradient(105deg,rgba(3,9,23,.97),rgba(8,23,49,.93) 52%,rgba(7,13,31,.97));
+ border-bottom:1px solid rgba(83,215,255,.3);
+ box-shadow:0 9px 36px rgba(0,5,17,.48),inset 0 1px rgba(255,255,255,.055);
+ backdrop-filter:blur(22px) saturate(165%);
+}
+.topbar:after{
+ content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(83,215,255,.8),rgba(155,140,255,.65),transparent);
+ box-shadow:0 0 14px rgba(83,215,255,.65);
+}
+.brand-symbol{
+ border-color:rgba(92,231,255,.68);color:#7af0ff;
+ background:linear-gradient(145deg,rgba(92,231,255,.16),rgba(92,231,255,.025));
+ box-shadow:0 0 22px rgba(44,183,255,.16),inset 0 0 15px rgba(92,231,255,.06);
+}
+.wordmark{font-family:var(--display);font-size:16px;letter-spacing:-.065em;color:#f7fbff!important;text-shadow:0 0 22px rgba(92,231,255,.18)}
+.wordmark span{color:#ffd071!important;text-shadow:0 0 18px rgba(255,200,110,.35)}
+.status-unit{position:relative}
+.status-unit strong{color:#f2f8ff;text-shadow:0 0 12px rgba(92,231,255,.12)}
+.status-unit .micro{color:#8eabc9}
+.indicator{background:#91ffd2;box-shadow:0 0 0 3px rgba(145,255,210,.12),0 0 16px rgba(145,255,210,.82)}
+.mode-select,.icon-btn{
+ border-color:rgba(92,231,255,.34);
+ background:linear-gradient(145deg,rgba(14,39,73,.9),rgba(7,20,45,.88));
+ color:#eaf8ff;box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 14px rgba(68,179,255,.05);
+}
+.map-stage{
+ border:1px solid rgba(92,231,255,.25);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),0 0 34px rgba(32,138,225,.1);
+}
+#mapBaseImage{filter:contrast(1.075) saturate(.82) brightness(.91)}
+.hud-frame{
+ position:absolute;inset:8px;z-index:18;pointer-events:none;
+ background-image:linear-gradient(rgba(72,194,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(72,194,255,.045) 1px,transparent 1px);
+ background-size:44px 44px;
+ -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 78%);
+ mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 78%);
+}
+.hud-corner{position:absolute;width:34px;height:34px;border-color:rgba(93,229,255,.9);border-style:solid;filter:drop-shadow(0 0 5px rgba(65,210,255,.52))}
+.hud-corner.top-left{top:0;left:0;border-width:2px 0 0 2px}
+.hud-corner.top-right{top:0;right:0;border-width:2px 2px 0 0}
+.hud-corner.bottom-left{bottom:0;left:0;border-width:0 0 2px 2px}
+.hud-corner.bottom-right{bottom:0;right:0;border-width:0 2px 2px 0}
+.hud-frame-label{
+ position:absolute;display:flex;align-items:center;gap:8px;
+ color:rgba(218,242,255,.8);font:500 7px var(--mono);letter-spacing:.17em;
+ text-shadow:0 1px 8px rgba(0,0,0,.65);
+}
+.hud-frame-label b{font:600 7px var(--display);color:#70eaff;letter-spacing:.08em}
+.hud-frame-top{top:9px;left:45px}
+.hud-frame-bottom{bottom:9px;right:45px}
+.hud-frame:after{
+ content:"";position:absolute;left:0;right:0;top:-20%;height:16%;
+ background:linear-gradient(180deg,transparent,rgba(72,197,255,.025),rgba(72,197,255,.13),rgba(72,197,255,.025),transparent);
+ mix-blend-mode:screen;animation:hudMapScan 11s linear infinite;
+}
+@keyframes hudMapScan{0%{transform:translateY(0)}100%{transform:translateY(760%)}}
+.panel,.sensor-dock{
+ position:relative;overflow:hidden;
+ border:1px solid rgba(97,205,255,.3);
+ border-radius:7px;
+ background:
+  radial-gradient(ellipse at 0 0,rgba(63,166,255,.13),transparent 48%),
+  linear-gradient(135deg,rgba(7,24,54,.91),rgba(5,14,34,.86) 54%,rgba(9,23,51,.9));
+ box-shadow:
+  0 18px 48px rgba(0,5,19,.46),
+  inset 0 1px 0 rgba(230,249,255,.12),
+  inset 0 0 22px rgba(69,162,255,.045),
+  0 0 22px rgba(57,159,255,.075);
+ backdrop-filter:blur(20px) saturate(170%);
+ -webkit-backdrop-filter:blur(20px) saturate(170%);
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.panel:before,.sensor-dock:before{
+ width:2px;background:linear-gradient(180deg,#70efff 0%,rgba(93,183,255,.52) 42%,rgba(151,129,255,.18) 78%,transparent);
+ box-shadow:0 0 13px rgba(92,231,255,.42);
+}
+.panel:after,.sensor-dock:after{
+ content:"";position:absolute;z-index:3;inset:0;pointer-events:none;
+ border:1px solid rgba(211,243,255,.04);
+ background:linear-gradient(112deg,rgba(91,225,255,.06),transparent 28%,transparent 67%,rgba(148,129,255,.055));
+ opacity:.86;
+}
+.panel-head,.sensor-head{
+ position:relative;border-bottom:1px solid rgba(92,213,255,.2);
+ background:linear-gradient(90deg,rgba(41,171,239,.17),rgba(73,107,225,.075) 52%,transparent 90%);
+}
+.panel-head:after,.sensor-head:after{
+ content:"";position:absolute;right:10px;top:50%;width:26px;height:3px;transform:translateY(-50%);
+ background:repeating-linear-gradient(90deg,rgba(92,231,255,.52) 0 3px,transparent 3px 6px);
+ opacity:.5;
+}
+.panel-title{font:600 7px var(--display);letter-spacing:.13em;color:#eaf8ff;text-shadow:0 0 14px rgba(92,231,255,.2)}
+.panel-sub,.micro{color:#9db9d7}
+.panel .pill{border-color:rgba(92,231,255,.38);color:#9cf0ff;background:rgba(33,164,224,.12);box-shadow:0 0 12px rgba(65,198,255,.08)}
+.drone-graphic{
+ border:1px solid rgba(92,231,255,.3);border-radius:5px;
+ background:radial-gradient(ellipse at 50% 42%,rgba(40,143,218,.24),transparent 65%),linear-gradient(145deg,rgba(9,41,77,.82),rgba(4,15,37,.8));
+ box-shadow:inset 0 0 24px rgba(67,189,255,.09),0 0 13px rgba(67,189,255,.08);
+}
+.drone-graphic svg{stroke:#7beeff;filter:drop-shadow(0 0 7px rgba(92,231,255,.55))}
+.aircraft-name,.loc-name{color:#f5f9ff}
+.aircraft-sub,.spec,.flight-read .micro,.people-caption,.sensor-label{color:#a9c4e0}
+.spec b{color:#eff9ff}
+.flight-read{
+ border:1px solid rgba(89,201,255,.24);border-radius:5px;
+ background:linear-gradient(145deg,rgba(8,38,76,.76),rgba(4,17,43,.8));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.065),inset 0 0 20px rgba(59,167,255,.045);
+}
+.flight-read strong,.people-total strong,.sensor-value,.nav-value{
+ color:#f4fbff;text-shadow:0 0 16px rgba(92,231,255,.18);
+}
+.flight-read strong,.people-total strong,.sensor-value,.nav-value{font-family:var(--display);font-variant-numeric:tabular-nums}
+.flight-read strong small,.nav-value small,.sensor-value small{color:#a9d9f1}
+.battery-track{background:rgba(135,177,214,.2)}.battery-track i{background:linear-gradient(90deg,#44cfff,#65efff,#9b8cff);box-shadow:0 0 11px rgba(68,207,255,.6)}
+.people-total strong{font-size:36px;text-shadow:0 0 24px rgba(255,82,107,.23)}
+.compass{
+ border-color:rgba(92,231,255,.34);
+ background:repeating-conic-gradient(from 0deg,rgba(92,231,255,.19) 0deg 1deg,transparent 1deg 15deg),radial-gradient(circle,rgba(21,70,119,.38),rgba(4,17,43,.72));
+ box-shadow:inset 0 0 20px rgba(65,182,255,.08),0 0 16px rgba(63,171,255,.08);
+}
+.compass:before{border-color:rgba(92,231,255,.24)}
+.direction{color:#d8efff}
+.needle{background:linear-gradient(#ff738a 0 50%,#61ebff 50%);filter:drop-shadow(0 0 5px rgba(92,231,255,.6))}
+.log-item,.location-item{border-color:rgba(103,190,240,.17)}
+.log-copy{color:#eef6ff}.log-copy small,.loc-coord{color:#a2bddb}
+.log-dot{background:#8dffd0;box-shadow:0 0 10px rgba(141,255,208,.5)}
+.log-dot.alert{background:#ffc86e;box-shadow:0 0 10px rgba(255,200,110,.46)}
+.loc-number{background:rgba(255,82,107,.14);border-color:rgba(255,111,135,.52);color:#ffb7c6}
+.loc-state{color:#9bffd8}
+.sensor-dock{
+ background:linear-gradient(105deg,rgba(5,19,44,.96),rgba(8,30,62,.92) 48%,rgba(5,16,39,.96));
+ border-color:rgba(92,211,255,.34);
+}
+.sensor-head{background:linear-gradient(90deg,rgba(45,185,239,.15),rgba(101,95,219,.07) 62%,transparent)}
+.sensor{border-color:rgba(105,189,237,.18)}
+.sensor-value{color:#7feaff;text-shadow:0 0 18px rgba(85,230,255,.32)}
+.sensor-value small{color:#b8ddf5}
+.sensor-note{color:#9bb4d1}
+.feed-badge{border-color:rgba(92,231,255,.32);background:rgba(47,180,235,.12);color:#b5f3ff}
+.health-chip{color:#aec5df}.health-chip b{color:#eff8ff}
+.map-action{
+ border:1px solid rgba(92,231,255,.42);border-radius:5px;
+ background:linear-gradient(145deg,rgba(6,27,57,.92),rgba(6,16,38,.88));
+ color:#c6f5ff;box-shadow:0 8px 25px rgba(0,8,24,.34),inset 0 1px rgba(255,255,255,.08),0 0 15px rgba(65,189,255,.09);
+ backdrop-filter:blur(18px) saturate(170%);
+}
+.map-action:hover,.map-action.active{
+ background:linear-gradient(145deg,rgba(13,66,105,.96),rgba(18,35,82,.95));
+ color:#fff;border-color:rgba(106,239,255,.86);
+ box-shadow:0 0 22px rgba(57,199,255,.24),inset 0 0 16px rgba(92,231,255,.08);
+}
+.map-key{
+ border:1px solid rgba(92,211,255,.3);border-radius:6px;
+ background:linear-gradient(110deg,rgba(4,17,40,.9),rgba(12,31,63,.84));
+ color:#e9f6ff;box-shadow:0 9px 30px rgba(0,8,24,.4),inset 0 1px rgba(255,255,255,.08);
+ backdrop-filter:blur(18px) saturate(160%);
+}
+.key-dot{background:#ff526b;box-shadow:0 0 0 3px rgba(255,82,107,.2),0 0 12px rgba(255,82,107,.62)}
+.key-aircraft{background:#ffc86e;border-color:#ffc86e;box-shadow:0 0 9px rgba(255,200,110,.5)}
+.key-line{border-top-color:#65eaff;filter:drop-shadow(0 0 3px rgba(92,231,255,.6))}
+.aircraft-pin{
+ border-color:#ffe0a0;background:radial-gradient(circle,#1d5586 0 45%,#07172f 48%);
+ color:#ffe7b8;box-shadow:0 0 0 5px rgba(92,231,255,.2),0 0 25px rgba(92,231,255,.66);
+}
+#mapMarkers .map-marker.aircraft-pin{
+ border-color:#9df3ff!important;
+ background:radial-gradient(circle,#1c5a89 0 45%,#06162e 47%)!important;
+ box-shadow:0 0 0 4px rgba(92,231,255,.28),0 0 25px rgba(92,231,255,.72)!important;
+}
+#mapMarkers .map-marker.aircraft-pin:after{border-color:rgba(92,231,255,.95)}
+.survivor-launch-dot{background:#ff536d;border-color:#fff2f3;box-shadow:0 0 0 2px rgba(255,82,107,.21),0 0 11px rgba(255,82,107,.65)}
+.survivor-launch-dot:after{border-color:rgba(255,111,135,.95)}
+.map-popover{background:rgba(4,14,34,.97);border-color:rgba(92,211,255,.6);border-radius:6px;box-shadow:0 14px 38px rgba(0,0,0,.42),0 0 22px rgba(49,193,255,.14)}
+.map-popover strong{color:#ffd17a}.map-popover small{color:#d6eafa}
+.map-mission-title{color:#f5faff;text-shadow:0 2px 14px rgba(0,0,0,.68)}
+.mission-signal{background:#91ffd2;box-shadow:0 0 0 3px rgba(145,255,210,.17),0 0 15px rgba(145,255,210,.82)}
+.mission-title-copy strong{font:600 9px var(--display);color:#f5faff;letter-spacing:.1em}
+.mission-title-copy small{color:#c0d6ee}
+.mission-title-rule{background:linear-gradient(90deg,rgba(92,231,255,.9),rgba(155,140,255,.38),transparent);box-shadow:0 0 10px rgba(92,231,255,.25)}
+@media(prefers-reduced-motion:reduce){.hud-frame:after{animation:none}}
+@media(prefers-reduced-transparency:reduce){.panel,.sensor-dock,.topbar,.map-key,.map-action{background:rgba(5,15,34,.97);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -768,6 +975,12 @@ html,body,.app,.control-layout{background:#07101f;color:var(--white)}
     <svg id="mapOverlay" class="map-overlay" viewBox="0 0 1402 891" preserveAspectRatio="none" aria-hidden="true"><path id="plannedRoute" class="planned-route"></path><path id="activeRoute" class="active-route"></path></svg>
     <div id="mapMarkers"></div>
    </div>
+  </div>
+  <div class="hud-frame" aria-hidden="true">
+   <i class="hud-corner top-left"></i><i class="hud-corner top-right"></i>
+   <i class="hud-corner bottom-left"></i><i class="hud-corner bottom-right"></i>
+   <span class="hud-frame-label hud-frame-top">TACTICAL DISPLAY <b>01</b></span>
+   <span class="hud-frame-label hud-frame-bottom">FLIGHT OVERLAY <b>ACTIVE</b></span>
   </div>
   <div class="map-context" aria-label="Map overlays">
    <button class="map-action active" id="toggleRoute" type="button">FLIGHT PATH</button>
