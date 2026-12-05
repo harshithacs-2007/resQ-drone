@@ -67,6 +67,12 @@
 }
 @media(max-width:390px){.topbar{padding-inline:9px}.topbar:after{left:9px;right:9px}.wordmark{font-size:16px}.top-right{gap:5px}.system-mode-unit{display:none}.control-layout{padding-inline:7px}.map-stage{min-height:265px}.sensor-head-left .panel-sub{display:none}.health-chip{font-size:4.8px}.people-total strong{font-size:42px}.navigation-panel .nav-body{grid-template-columns:72px 1fr;gap:5px}.compass{height:70px;width:70px}.direction{font-size:5px}}
 @media(max-height:760px) and (min-width:761px){.control-room{grid-template-rows:110px 166px minmax(140px,1fr);row-gap:9px}.aircraft-card,.people-panel{height:110px;min-height:110px}.right-flight,.location-panel{height:166px;min-height:166px}.navigation-panel{height:150px;min-height:150px;margin-bottom:116px}.log-panel{height:210px;min-height:210px;margin-bottom:116px}.sensor-dock{height:100px;min-height:100px}.hud-frame{inset:20px 306px 124px}}
+
+@media(min-width:1121px){.hud-frame{inset:26px calc(26px + clamp(292px,22.5vw,324px)) 136px calc(26px + clamp(286px,21.25vw,306px))}}
+@keyframes console-reveal{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+.aircraft-card,.right-flight,.navigation-panel,.people-panel,.location-panel,.log-panel,.sensor-dock{animation:console-reveal .58s cubic-bezier(.2,.75,.22,1) both}
+.aircraft-card{animation-delay:40ms}.people-panel{animation-delay:80ms}.right-flight{animation-delay:120ms}.location-panel{animation-delay:160ms}.navigation-panel{animation-delay:200ms}.log-panel{animation-delay:240ms}.sensor-dock{animation-delay:300ms}
+@media(prefers-reduced-motion:reduce){.aircraft-card,.right-flight,.navigation-panel,.people-panel,.location-panel,.log-panel,.sensor-dock{animation:none}}
 </style></head>
 <body>
 
