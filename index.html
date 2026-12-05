@@ -270,6 +270,32 @@
  body.broadcast-mode .loc-name{font-size:10px}
  body.broadcast-mode .loc-coord{font-size:7.5px}
 }
+
+/* Collision fixes: text must remain inside existing card and grid bounds. */
+@media(min-width:900px){
+ body.broadcast-mode .aircraft-main{padding-top:4px;padding-bottom:4px}
+ body.broadcast-mode .aircraft-name{font-size:16px}
+ body.broadcast-mode .aircraft-sub{font-size:8.5px;margin-top:2px}
+ body.broadcast-mode .specs{gap:3px;margin-top:3px}
+ body.broadcast-mode .spec{font-size:8.5px;line-height:1.05}
+ body.broadcast-mode .flight-read{padding-top:1px;padding-bottom:1px}
+ body.broadcast-mode .flight-read .micro{line-height:1}
+ body.broadcast-mode .flight-read:nth-child(-n+2)>.micro:last-child{display:none}
+ body.broadcast-mode .flight-read strong{font-size:28px;line-height:.78;margin:1px 0 0}
+ body.broadcast-mode .flight-read strong small{font-size:11px}
+ body.broadcast-mode .flight-read:nth-child(3) .battery-track{height:2px;margin-top:1px}
+}
+@media(min-width:900px) and (max-width:1120px){
+ body.broadcast-mode .aircraft-main{padding-top:3px;padding-bottom:3px}
+ body.broadcast-mode .aircraft-name{font-size:14px}
+ body.broadcast-mode .aircraft-sub{font-size:7.5px;margin-top:1px}
+ body.broadcast-mode .specs{gap:2px;margin-top:2px}
+ body.broadcast-mode .spec{font-size:7.5px;line-height:1}
+ body.broadcast-mode .flight-read .micro{font-size:7.2px}
+ body.broadcast-mode .flight-read strong{font-size:22px;line-height:.78}
+ body.broadcast-mode .flight-read strong small{font-size:9px}
+ body.broadcast-mode .flight-read:nth-child(3) .battery-track{margin-top:0}
+}
 </style></head>
 <body>
 
