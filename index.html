@@ -839,7 +839,28 @@ const scatteredTargets=[
  {p:[610,537],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
  {p:[535,520],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
  {p:[664,536],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
-]
+];
+const markedSearchBoundary=[
+ [539,435],[568,439],[592,450],[618,457],[646,462],[673,468],
+ [687,479],[695,494],[691,512],[678,529],[659,540],[634,549],
+ [606,554],[580,554],[552,550],[530,542],[513,530],[504,513],
+ [502,489],[505,468],[516,451],[529,442]
+];
+function pointInsideMarkedSearchArea(point){
+ const [x,y]=point;
+ let inside=false;
+ for(let i=0,j=markedSearchBoundary.length-1;i<markedSearchBoundary.length;j=i++){
+  const [xi,yi]=markedSearchBoundary[i];
+  const [xj,yj]=markedSearchBoundary[j];
+  const crosses=(yi>y)!==(yj>y);
+  if(crosses&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+ }
+ return inside;
+}
+const launchDetectionOffsets=[
+ [-28,-13],[-18,27],[22,-5],[26,43],[2,37]
+].filter(([dx,dy])=>pointInsideMarkedSearchArea([launchTarget.p[0]+dx,launchTarget.p[1]+dy]));
+const scopedScatteredTargets=scatteredTargets.filter(target=>pointInsideMarkedSearchArea(target.p));
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay"),mapFrame=$("mapImageFrame"),mapBaseImage=$("mapBaseImage");
 function syncMapFrame(){
@@ -995,8 +1016,8 @@ function renderLocations(count,now=elapsed){
  $("mapMarkers").querySelectorAll(".survivor-marker").forEach(el=>el.remove());
  markerByIndex={};
  closePopovers();
- const launchCount=Math.min(5,Math.max(0,Math.floor(now-59)));
- const offsets=[[-28,-13],[-18,27],[22,-5],[26,43],[2,37]];
+ const launchCount=Math.min(launchDetectionOffsets.length,Math.max(0,Math.floor(now-59)));
+ const offsets=launchDetectionOffsets;
  offsets.slice(0,launchCount).forEach((offset,index)=>{
   const el=document.createElement("button");
   el.type="button";
@@ -1010,7 +1031,7 @@ function renderLocations(count,now=elapsed){
   attachPopup(el,"DETECTED PERSON","Mission replay · launch position",launchTarget.p);
   markerByIndex[index]=el;
  });
- scatteredTargets.forEach((target,index)=>{
+ scopedScatteredTargets.forEach((target,index)=>{
   if(now<target.foundAt)return;
   const el=document.createElement("button");
   el.type="button";
@@ -1208,8 +1229,8 @@ function tick(now){
   }
  }
 
- const launchDetectedCount=Math.min(5,Math.max(0,Math.floor(elapsed-59)));
- const additionalDetections=scatteredTargets.filter(target=>elapsed>=target.foundAt);
+ const launchDetectedCount=Math.min(launchDetectionOffsets.length,Math.max(0,Math.floor(elapsed-59)));
+ const additionalDetections=scopedScatteredTargets.filter(target=>elapsed>=target.foundAt);
  const count=launchDetectedCount+additionalDetections.length;
  if(count!==lastCount){renderLocations(count,elapsed);updateDetectionTrail(count);lastCount=count}
  $("togglePeople").textContent="PEOPLE DETECTED · "+String(count).padStart(2,"0");
