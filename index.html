@@ -82,7 +82,37 @@
  .control-room .log-panel{grid-column:2!important;grid-row:3!important}
  .control-room .location-panel{grid-column:1/-1!important;grid-row:4!important}
  .control-room .sensor-dock{grid-column:1/-1!important;grid-row:5!important}
-}</style></head>
+}
+/* Restrained translucent glass: reveal map texture without neon bloom. */
+.topbar{
+ background:rgba(17,23,21,.91);
+ border-bottom-color:rgba(221,230,216,.19);
+ backdrop-filter:blur(12px) saturate(118%);
+ -webkit-backdrop-filter:blur(12px) saturate(118%);
+}
+.panel,.sensor-dock{
+ background:
+  linear-gradient(132deg,rgba(49,62,53,.83),rgba(21,31,25,.81) 56%,rgba(30,40,32,.84));
+ border-color:rgba(224,233,218,.25);
+ box-shadow:0 12px 30px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.075);
+ backdrop-filter:blur(13px) saturate(122%);
+ -webkit-backdrop-filter:blur(13px) saturate(122%);
+}
+.panel-head,.sensor-head{
+ background:linear-gradient(90deg,rgba(234,239,222,.055),rgba(234,239,222,.018) 58%,transparent);
+ border-bottom-color:rgba(224,233,218,.17);
+}
+.flight-read{
+ background:linear-gradient(135deg,rgba(229,237,218,.045),rgba(229,237,218,.012));
+}
+.sensor{
+ background:linear-gradient(180deg,rgba(229,237,218,.025),transparent 65%);
+}
+@media(prefers-reduced-transparency:reduce){
+ .topbar,.panel,.sensor-dock{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .panel,.sensor-dock{background:rgba(21,31,25,.97)}
+}
+</style></head>
 <body>
 
 <div class="app">
@@ -119,7 +149,7 @@
   <section class="panel aircraft-card"><div class="panel-head"><span class="panel-title">AIRCRAFT</span><span class="pill" id="aircraftTag">STANDBY</span></div><div class="aircraft-main"><div class="drone-graphic"><svg viewBox="0 0 120 90"><path d="M60 39 31 26 13 18M60 39 89 26l18-8M60 39 31 55 13 65M60 39l29 16 18 10"/><path d="M48 35 60 28l12 7 4 18-16 10-16-10z"/><circle cx="13" cy="20" r="8"/><circle cx="107" cy="20" r="8"/><circle cx="13" cy="67" r="8"/><circle cx="107" cy="67" r="8"/></svg></div><div><div class="aircraft-name">AIRFRAME 01</div><div class="aircraft-sub">UNIT · 01</div><div class="specs"><div class="spec"><span>ARM STATE</span><b id="armState">DISARMED</b></div><div class="spec"><span>BATTERY</span><b id="batterySmall">94%</b></div><div class="spec"><span>GPS POSITION</span><b id="positionState">HOME</b></div></div></div></div></section>
   <section class="panel right-flight"><div class="panel-head"><span class="panel-title">FLIGHT INSTRUMENTS</span><span class="panel-sub">NAVIGATION</span></div><div class="flight-grid"><div class="flight-read"><div class="micro">ALTITUDE</div><strong id="altitude">0.0 <small>m</small></strong><div class="micro">ABOVE TAKEOFF POINT</div></div><div class="flight-read"><div class="micro">GROUND SPEED</div><strong id="speed">0.0 <small>m/s</small></strong><div class="micro">HORIZONTAL</div></div><div class="flight-read"><div class="micro">BATTERY</div><strong id="battery">94 <small>%</small></strong><div class="battery-track"><i id="batteryBar"></i></div></div><div class="flight-read"><div class="micro">GNSS FIX</div><strong id="gps" style="font-size:14px">ACQUIRING</strong><div class="micro" id="satellites">SATELLITES · 00</div></div>
    <div class="altitude-profile" aria-label="Flight altitude profile">
-    <div class="profile-meta"><span>FLIGHT PROFILE</span><b id="profileTime">00:00</b></div>
+    <div class="profile-meta"><span>FLIGHT PROFILE</span></div>
     <svg class="profile-svg" viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">
      <path class="profile-gridline" d="M0 8H220 M0 19H220 M0 30H220"/>
      <path id="profilePath" class="profile-path"></path>
@@ -515,7 +545,6 @@ const profilePath=$("profilePath");
 const profileProgress=$("profileProgress");
 const profileCursor=$("profileCursor");
 const profileCursorLine=$("profileCursorLine");
-const profileTime=$("profileTime");
 const profileX=time=>Math.max(0,Math.min(220,time/125*220));
 const profileY=value=>30-Math.max(0,Math.min(9,value))/9*24;
 const profileSamples=[];
@@ -532,8 +561,6 @@ function updateAltitudeProfile(time,altitude){
  profileCursor.setAttribute("cx",x.toFixed(2));
  profileCursor.setAttribute("cy",y.toFixed(2));
  profileCursorLine.setAttribute("d","M"+x.toFixed(2)+" 3V32");
- const mins=Math.floor(time/60),secs=Math.floor(time%60);
- profileTime.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
 }
 function updateDetectionTrail(count){
  const trail=$("signalTrail");
