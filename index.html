@@ -784,6 +784,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
+// Map-space coordinates are calibrated to the uploaded 1402 x 891 reference image.
+// Launch cluster and six extra targets are kept inside the hand-drawn blue search boundary.
 const home=[648,477];
 const launchTarget={p:[648,477],name:"LOCAL SEARCH AREA",zone:"LOCAL"};
 const flightTrail=[];
