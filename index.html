@@ -140,8 +140,12 @@ html,body{background:#e9ece7}
 @media(max-width:930px){.flight-mode-unit{display:none}.system-mode-unit{gap:4px}.sensor-head-right{gap:5px}.feed-badge{display:none}}
 @media(max-width:680px){.topbar{gap:7px;padding-inline:10px}.top-right{gap:6px}.top-right>.status-unit:first-child{display:none}.system-mode-unit{display:flex}.system-mode-unit .micro{font-size:6px}.mode-select{min-width:110px;max-width:116px;padding:6px 18px 6px 6px;font-size:6px}.sensor-head{height:auto;min-height:38px;padding:7px 9px;align-items:flex-start;gap:5px}.sensor-head-right{flex-wrap:wrap;justify-content:flex-end}.health-chip{font-size:5.5px}.sensor-dock{min-height:0}}
 
-.survivor-launch-dot{width:11px;height:11px;padding:0;border:1.5px solid #fff;background:#d94652;border-radius:50%;box-shadow:0 0 0 4px #db485238,0 0 12px #f26b72a8;z-index:6}
-.survivor-launch-dot:after{content:"";position:absolute;inset:-4px;border:1px solid #ff858b;border-radius:50%;animation:detectionPulse 2.1s ease-out infinite;pointer-events:none}
+.survivor-launch-dot{width:8px;height:8px;padding:0;border:1.2px solid #fffaf5;background:#d94652;border-radius:50%;box-shadow:0 0 0 2px #db485226,0 1px 5px #7f182b66;z-index:6}
+.survivor-launch-dot:after{content:"";position:absolute;inset:-3px;border:1px solid #ff858b;border-radius:50%;animation:localDetectionPulse 2.2s ease-out infinite;pointer-events:none}
+@keyframes localDetectionPulse{0%{transform:scale(.82);opacity:.76}100%{transform:scale(1.48);opacity:0}}
+.aircraft-pin{width:32px!important;height:32px!important;border:1px solid #f7d08e;background:radial-gradient(circle,#2c4248 0 45%,#12242b 47%);box-shadow:0 0 0 4px #efad5826,0 0 18px #efad5855}
+.aircraft-pin svg{width:21px!important;height:21px!important;stroke:#ffd28c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}
+.aircraft-pin:after{inset:-5px;border-color:#eab56c80}
 
 /* Map-first rescue control room */
 html,body{width:100%;height:100%;overflow:hidden;background:#eeeae0;color:#18242a}
@@ -780,7 +784,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
-const home=[680,516];
+const home=[648,477];
 const launchTarget={p:[680,516],name:"LOCAL SEARCH AREA",zone:"LOCAL"};
 const flightTrail=[];
 let lastTrailSampleAt=-1;
@@ -789,17 +793,17 @@ let lastTrailSampleAt=-1;
 // a gradual return to the launch point. Coordinates are map pixels, not a circle.
 const localFlightWaypoints=[
  [13,0,0],
- [20,7,4],
- [26,14,8],
- [33,10,12],
- [40,0,14],
- [47,-11,12],
- [54,-15,7],
- [61,-8,4],
- [68,5,8],
- [74,13,11],
- [80,7,7],
- [88,2,2],
+ [20,5,-3],
+ [26,10,-6],
+ [33,8,-2],
+ [40,1,4],
+ [47,-7,6],
+ [54,-12,1],
+ [61,-7,-5],
+ [68,4,-4],
+ [74,9,2],
+ [80,5,7],
+ [88,1,3],
  [96,0,0],
  [125,0,0]
 ];
@@ -827,15 +831,12 @@ function flightPositionAt(seconds){
  return [home[0]+x,home[1]+y];
 }
 const scatteredTargets=[
- {p:[585,562],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
- {p:[616,586],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
- {p:[647,555],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
- {p:[680,603],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
- {p:[713,572],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
- {p:[741,548],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"},
- {p:[658,617],name:"LOCAL SEARCH AREA",foundAt:71,zone:"LOCAL"},
- {p:[630,470],name:"LOCAL SEARCH AREA",foundAt:72,zone:"LOCAL"},
- {p:[720,474],name:"LOCAL SEARCH AREA",foundAt:73,zone:"LOCAL"}
+ {p:[531,482],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
+ {p:[574,449],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
+ {p:[680,500],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
+ {p:[610,537],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
+ {p:[535,520],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
+ {p:[664,532],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
 ]
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay"),mapFrame=$("mapImageFrame"),mapBaseImage=$("mapBaseImage");
@@ -867,7 +868,7 @@ function renderRoute(pos,time=elapsed){
 }
 function makeAircraft(){
  let el=document.getElementById("aircraftMapMarker");
- if(!el){el=document.createElement("div");el.id="aircraftMapMarker";el.className="map-marker aircraft-pin";el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12 7 7 4 4M16 12l9-5 3-3M16 20l-9 5-3 3M16 20l9 5 3 3M12 13l4-3 4 3v6l-4 3-4-3z"/><circle cx="4" cy="4" r="2.2"/><circle cx="28" cy="4" r="2.2"/><circle cx="4" cy="28" r="2.2"/><circle cx="28" cy="28" r="2.2"/></svg>';$("mapMarkers").appendChild(el)}
+ if(!el){el=document.createElement("div");el.id="aircraftMapMarker";el.className="map-marker aircraft-pin";el.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 19 10 10M20 19 30 10M20 21 10 30M20 21 30 30"/><circle cx="9" cy="9" r="4.2"/><circle cx="31" cy="9" r="4.2"/><circle cx="9" cy="31" r="4.2"/><circle cx="31" cy="31" r="4.2"/><rect x="16" y="15" width="8" height="10" rx="2"/><path d="M20 12v3M20 25v3"/></svg>';$("mapMarkers").appendChild(el)}
  return el;
 }
 const aircraft=makeAircraft();
@@ -993,7 +994,7 @@ function renderLocations(count,now=elapsed){
  markerByIndex={};
  closePopovers();
  const launchCount=Math.min(5,Math.max(0,Math.floor(now-59)));
- const offsets=[[-25,-9],[-14,-21],[3,-24],[18,-17],[27,-2]];
+ const offsets=[[-23,-12],[-12,24],[13,-22],[26,8],[-1,32]];
  offsets.slice(0,launchCount).forEach((offset,index)=>{
   const el=document.createElement("button");
   el.type="button";
@@ -1004,7 +1005,7 @@ function renderLocations(count,now=elapsed){
   el.style.left=p.x+"px";el.style.top=p.y+"px";
   el.style.transform="translate(-50%,-50%) translate("+offset[0]+"px,"+offset[1]+"px)";
   $("mapMarkers").appendChild(el);
-  attachPopup(el,"DETECTED PERSON","AI detection · launch point",launchTarget.p);
+  attachPopup(el,"DETECTED PERSON","Mission replay · launch position",launchTarget.p);
   markerByIndex[index]=el;
  });
  scatteredTargets.forEach((target,index)=>{
@@ -1018,7 +1019,7 @@ function renderLocations(count,now=elapsed){
   const p=project(target.p);
   el.style.left=p.x+"px";el.style.top=p.y+"px";
   $("mapMarkers").appendChild(el);
-  attachPopup(el,"DETECTED PERSON","Aerial detection · local position",target.p);
+  attachPopup(el,"DETECTED PERSON","Mission replay · local position",target.p);
   markerByIndex[index+5]=el;
  });
 }
@@ -1040,9 +1041,6 @@ function setLog(t){
    {at:68,text:"PERSON 09 DETECTED",meta:"AERIAL DETECTION"},
    {at:69,text:"PERSON 10 DETECTED",meta:"AERIAL DETECTION"},
    {at:70,text:"PERSON 11 DETECTED",meta:"AERIAL DETECTION"},
-   {at:71,text:"PERSON 12 DETECTED",meta:"AERIAL DETECTION"},
-   {at:72,text:"PERSON 13 DETECTED",meta:"AERIAL DETECTION"},
-   {at:73,text:"PERSON 14 DETECTED",meta:"AERIAL DETECTION"},
    {at:75,text:"Controlled descent initiated",meta:"FLIGHT CONTROL"},
    {at:85,text:"Low-altitude scan hold",meta:"SEARCH PATTERN"},
    {at:94,text:"Descent profile continuing",meta:"FLIGHT CONTROL"},
@@ -1188,6 +1186,8 @@ function tick(now){
  const heading=elapsed<13?0:Math.round(bearingBetween(previousPos,nextPos));
  $("heading").innerHTML=String(heading).padStart(3,"0")+'<small>°</small>';
  $("needle").style.transform="translateX(-50%) rotate("+heading+"deg)";
+ const aircraftGlyph=aircraft.querySelector("svg");
+ if(aircraftGlyph)aircraftGlyph.style.transform="rotate("+heading+"deg)";
  $("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
 
  // Environmental channels follow the current area model; mission IO follows aircraft motion.
