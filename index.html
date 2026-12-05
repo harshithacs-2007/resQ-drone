@@ -1064,6 +1064,82 @@ body{background-image:radial-gradient(ellipse at 50% -25%,rgba(29,92,174,.24),tr
 .log-copy{font-size:8.5px}
 .loc-name{font-size:8.5px}
 
+
+/* COMPOSITION PASS / align side instruments to the map window and sensor rail */
+@media(min-width:1121px){
+ .control-room{--rail-height:112px}
+ .navigation-panel,.log-panel{
+  align-self:end;
+  margin-bottom:124px;
+ }
+ .hud-frame{
+  inset:82px calc(26px + clamp(292px,22.5vw,324px)) 136px calc(26px + clamp(286px,21.25vw,306px));
+ }
+}
+@media(max-width:1120px) and (min-width:761px){
+ .control-room{--rail-height:108px}
+ .navigation-panel,.log-panel{
+  align-self:end;
+  margin-bottom:120px;
+ }
+ .hud-frame{
+  inset:78px calc(clamp(258px,28.125vw,288px) + 22px) 132px calc(clamp(254px,27vw,278px) + 22px);
+ }
+}
+@media(max-width:760px){
+ .navigation-panel,.log-panel{
+  align-self:stretch;
+  margin-bottom:0;
+ }
+ .hud-frame{inset:7px}
+}
+.map-stage{
+ position:absolute;
+ border:1px solid rgba(103,214,255,.27);
+ border-radius:16px;
+ overflow:hidden;
+ box-shadow:
+  inset 0 0 0 1px rgba(226,248,255,.045),
+  inset 0 0 44px rgba(72,190,255,.055),
+  0 0 38px rgba(30,130,224,.13);
+}
+.map-stage:after{
+ content:"";
+ position:absolute;
+ z-index:9;
+ inset:0;
+ border-radius:inherit;
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse 190px 138px at 0 0,rgba(5,11,24,.38),transparent 78%),
+  radial-gradient(ellipse 190px 138px at 100% 0,rgba(5,11,24,.38),transparent 78%),
+  radial-gradient(ellipse 190px 138px at 0 100%,rgba(5,11,24,.38),transparent 78%),
+  radial-gradient(ellipse 190px 138px at 100% 100%,rgba(5,11,24,.38),transparent 78%);
+}
+.panel,.sensor-dock{
+ background:
+  radial-gradient(ellipse at 0 0,rgba(63,166,255,.12),transparent 48%),
+  linear-gradient(135deg,rgba(7,24,54,.87),rgba(5,14,34,.81) 54%,rgba(9,23,51,.85));
+ border-color:rgba(111,218,255,.32);
+ backdrop-filter:blur(22px) saturate(175%);
+ -webkit-backdrop-filter:blur(22px) saturate(175%);
+}
+.flight-read{
+ background:linear-gradient(145deg,rgba(10,43,82,.67),rgba(4,17,42,.62));
+ border-color:rgba(94,211,255,.29);
+ backdrop-filter:blur(16px) saturate(170%);
+ -webkit-backdrop-filter:blur(16px) saturate(170%);
+}
+.sensor-dock{
+ background:
+  radial-gradient(ellipse at 0 0,rgba(73,182,255,.11),transparent 50%),
+  linear-gradient(105deg,rgba(5,19,44,.83),rgba(8,30,62,.78) 48%,rgba(5,16,39,.83));
+}
+@media(prefers-reduced-transparency:reduce){
+ .map-stage:after{display:none}
+ .panel,.sensor-dock,.flight-read{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
