@@ -1087,6 +1087,41 @@ body{background-image:radial-gradient(ellipse at 50% -25%,rgba(29,92,174,.24),tr
  }
 }
 
+
+/* SCALE PASS 03 / add a little more breathing room to the instruments */
+@media(min-width:1121px){
+ .control-room{
+  grid-template-columns:minmax(280px,300px) minmax(0,1fr) minmax(286px,316px);
+  grid-template-rows:120px 178px minmax(164px,1fr);
+  gap:12px;
+  inset:68px 14px 12px;
+ }
+ .aircraft-card,.people-panel{height:120px;min-height:120px}
+ .right-flight,.location-panel{height:178px;min-height:178px}
+ .navigation-panel{height:168px;min-height:168px}
+ .log-panel{height:232px;min-height:232px}
+ .sensor-dock{height:108px;min-height:108px}
+}
+@media(max-width:1120px) and (min-width:761px){
+ .control-room{
+  grid-template-columns:minmax(248px,272px) minmax(0,1fr) minmax(252px,282px);
+  grid-template-rows:116px 170px minmax(126px,1fr);
+  gap:10px;
+ }
+ .aircraft-card,.people-panel{height:116px;min-height:116px}
+ .right-flight,.location-panel{height:170px;min-height:170px}
+ .navigation-panel{height:156px;min-height:156px}
+ .log-panel{height:220px;min-height:220px}
+ .sensor-dock{height:104px;min-height:104px}
+}
+@media(max-width:760px){
+ .aircraft-card,.people-panel{height:122px;min-height:122px}
+ .right-flight{height:186px;min-height:186px}
+ .navigation-panel{height:150px;min-height:150px}
+ .location-panel{height:228px;min-height:228px}
+ .log-panel{height:200px;min-height:200px}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
