@@ -835,10 +835,10 @@ function flightPositionAt(seconds){
 const scatteredTargets=[
  {p:[531,482],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
  {p:[574,449],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
- {p:[680,500],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
+ {p:[681,496],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
  {p:[610,537],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
  {p:[535,520],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
- {p:[664,532],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
+ {p:[664,536],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
 ]
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
 const mapEl=$("map"),svg=$("mapOverlay"),mapFrame=$("mapImageFrame"),mapBaseImage=$("mapBaseImage");
@@ -996,7 +996,7 @@ function renderLocations(count,now=elapsed){
  markerByIndex={};
  closePopovers();
  const launchCount=Math.min(5,Math.max(0,Math.floor(now-59)));
- const offsets=[[-28,-13],[-18,27],[12,-20],[26,5],[2,37]];
+ const offsets=[[-28,-13],[-18,27],[22,-5],[26,43],[2,37]];
  offsets.slice(0,launchCount).forEach((offset,index)=>{
   const el=document.createElement("button");
   el.type="button";
