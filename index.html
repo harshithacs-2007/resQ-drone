@@ -704,6 +704,53 @@ html,body{width:100%;height:100%;overflow:hidden;background:#071817;color:var(--
 #mapMarkers .map-marker.aircraft-pin svg{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;display:block}
 #mapMarkers .map-marker.aircraft-pin:after{inset:-5px!important;border-color:rgba(234,181,108,.82);animation:aircraftRing 2.4s ease-out infinite}
 
+/* NIGHTFALL // high-contrast tactical interface */
+:root{--ink:#07101f;--panel:rgba(7,17,34,.78);--panel2:rgba(9,22,43,.86);--line:rgba(90,207,255,.23);--white:#f4f8ff;--muted:#b4c8df;--dim:#7f9ab8;--amber:#ffc66e;--cyan:#55e6ff;--green:#91f2c3;--red:#ff526b}
+html,body,.app,.control-layout{background:#07101f;color:var(--white)}
+.topbar{background:linear-gradient(105deg,rgba(5,13,29,.96),rgba(8,25,48,.88) 58%,rgba(7,17,35,.94));border-bottom:1px solid rgba(85,218,255,.28);box-shadow:0 8px 30px rgba(0,7,20,.34),0 1px 0 rgba(255,255,255,.035)}
+.brand-symbol{border-color:rgba(85,230,255,.58);color:#70eaff;background:linear-gradient(145deg,rgba(85,230,255,.14),rgba(85,230,255,.025));box-shadow:0 0 18px rgba(53,190,255,.12)}
+.wordmark{color:#fff!important;text-shadow:0 0 18px rgba(85,230,255,.12)}.wordmark span{color:#ffc66e!important;text-shadow:0 0 16px rgba(255,198,110,.18)}
+.status-unit strong{color:#f4f8ff}.status-unit .micro,.panel-sub,.micro{color:#a8bfd9}
+.indicator{background:#8dffcf;box-shadow:0 0 0 3px rgba(141,255,207,.13),0 0 14px rgba(141,255,207,.72)}
+.mode-select,.icon-btn{background:rgba(10,31,57,.88);border-color:rgba(85,218,255,.28);color:#e9f6ff}
+.panel,.sensor-dock{border:1px solid rgba(94,204,255,.24);border-radius:8px;background:linear-gradient(142deg,rgba(8,25,48,.86),rgba(6,16,34,.78) 56%,rgba(8,27,48,.82));box-shadow:0 14px 38px rgba(0,6,20,.28),inset 0 1px 0 rgba(223,246,255,.09),0 0 22px rgba(39,157,225,.055);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%)}
+.panel:before,.sensor-dock:before{width:2px;background:linear-gradient(180deg,#63eaff 0%,rgba(89,174,255,.26) 55%,transparent);box-shadow:0 0 10px rgba(85,230,255,.25)}
+.panel-head,.sensor-head{border-bottom:1px solid rgba(89,209,255,.17);background:linear-gradient(90deg,rgba(42,174,235,.14),rgba(65,117,218,.055) 48%,transparent 86%)}
+.panel-title{color:#e8f7ff;letter-spacing:.15em;text-shadow:0 0 12px rgba(85,230,255,.12)}
+.panel-sub,.micro{color:#9bb8d3}.panel .pill{border-color:rgba(85,230,255,.32);color:#9beeff;background:rgba(38,175,232,.11)}
+.drone-graphic{border-color:rgba(85,230,255,.22);border-radius:6px;background:linear-gradient(145deg,rgba(23,75,111,.32),rgba(5,17,36,.65));box-shadow:inset 0 0 20px rgba(54,190,255,.06)}
+.drone-graphic svg{stroke:#75eaff;filter:drop-shadow(0 0 5px rgba(85,230,255,.28))}
+.aircraft-name,.loc-name{color:#f3f8ff}.aircraft-sub,.spec,.flight-read .micro,.people-caption,.sensor-label{color:#a8c4df}
+.spec b,.flight-read strong,.people-total strong,.sensor-value,.nav-value{color:#f4fbff;text-shadow:0 0 14px rgba(85,230,255,.11)}
+.flight-read{border-color:rgba(85,207,255,.2);border-radius:6px;background:linear-gradient(145deg,rgba(9,33,61,.68),rgba(4,15,33,.68));box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.flight-read strong small,.nav-value small,.sensor-value small{color:#a8d7ed}
+.battery-track{background:rgba(135,177,214,.19)}.battery-track i{background:linear-gradient(90deg,#39c9ff,#91f2c3);box-shadow:0 0 9px rgba(57,201,255,.42)}
+.compass{border-color:rgba(85,218,255,.3);background:repeating-conic-gradient(from 0deg,rgba(85,218,255,.2) 0deg 1deg,transparent 1deg 15deg),radial-gradient(circle,rgba(18,58,91,.28),rgba(5,19,39,.5))}
+.compass:before{border-color:rgba(85,218,255,.2)}.direction{color:#c9e8ff}.needle{background:linear-gradient(#ff687a 0 50%,#64eaff 50%)}
+.log-item,.location-item{border-color:rgba(104,187,235,.15)}.log-copy{color:#e8f4ff}.log-copy small,.loc-coord{color:#9dbbd7}
+.log-dot{background:#8dffcf;box-shadow:0 0 9px rgba(141,255,207,.44)}.log-dot.alert{background:#ffc66e}
+.loc-number{background:rgba(255,82,107,.13);border-color:rgba(255,111,135,.44);color:#ffb5c2}.loc-state{color:#91f2c3}
+.sensor-dock{background:linear-gradient(105deg,rgba(6,20,42,.91),rgba(8,30,53,.84) 52%,rgba(5,18,39,.92));border-color:rgba(85,207,255,.28)}
+.sensor-head{background:linear-gradient(90deg,rgba(45,185,239,.13),rgba(69,116,220,.05) 58%,transparent)}
+.sensor{border-color:rgba(105,189,237,.15)}.sensor-value{color:#7ceaff;text-shadow:0 0 16px rgba(85,230,255,.22)}.sensor-value small{color:#b5d9ef}.sensor-note{color:#91abc7}
+.feed-badge{border-color:rgba(85,230,255,.28);background:rgba(47,180,235,.1);color:#a8efff}.health-chip{color:#a7c1d9}.health-chip b{color:#eaf6ff}
+.map-action{border-color:rgba(85,218,255,.35);border-radius:6px;background:rgba(6,22,43,.82);color:#b9efff;box-shadow:0 5px 18px rgba(0,10,25,.22),inset 0 1px rgba(255,255,255,.06)}
+.map-action:hover,.map-action.active{background:rgba(13,53,82,.94);color:#fff;border-color:rgba(85,230,255,.66);box-shadow:0 0 18px rgba(49,193,255,.16)}
+.map-key{border-color:rgba(85,218,255,.24);border-radius:7px;background:rgba(5,19,39,.82);color:#e7f5ff;box-shadow:0 8px 24px rgba(0,8,22,.28),inset 0 1px rgba(255,255,255,.05)}
+.key-dot{background:#ff526b;box-shadow:0 0 0 3px rgba(255,82,107,.18),0 0 9px rgba(255,82,107,.5)}.key-aircraft{background:#ffc66e;border-color:#ffc66e}.key-line{border-top-color:#69e8ff}
+.aircraft-pin{border-color:#ffd28b;background:radial-gradient(circle,#19446a 0 46%,#07172d 48%);color:#ffe0a8;box-shadow:0 0 0 5px rgba(85,218,255,.18),0 0 22px rgba(85,218,255,.48)}
+#mapMarkers .map-marker.aircraft-pin{border-color:#8beeff!important;background:radial-gradient(circle,#16466b 0 45%,#07182e 47%)!important;box-shadow:0 0 0 4px rgba(85,218,255,.23),0 0 20px rgba(85,218,255,.58)!important}
+#mapMarkers .map-marker.aircraft-pin:after{border-color:rgba(85,230,255,.9)}
+.survivor-launch-dot{background:#ff526b;border-color:#fff0f3;box-shadow:0 0 0 2px rgba(255,82,107,.19),0 0 9px rgba(255,82,107,.56)}.survivor-launch-dot:after{border-color:rgba(255,111,135,.9)}
+.map-popover{background:rgba(5,20,42,.97);border-color:rgba(85,218,255,.52);border-radius:7px;box-shadow:0 12px 32px rgba(0,0,0,.34),0 0 18px rgba(49,193,255,.1)}
+.map-popover strong{color:#ffc66e}.map-popover small{color:#d2e8fa}
+.map-mission-title{color:#f4faff;text-shadow:0 2px 12px rgba(0,0,0,.55)}.mission-signal{background:#8dffcf;box-shadow:0 0 0 3px rgba(141,255,207,.15),0 0 13px rgba(141,255,207,.65)}
+.mission-title-copy strong{color:#f4faff}.mission-title-copy small{color:#b6d0e8}.mission-title-rule{background:linear-gradient(90deg,rgba(85,230,255,.78),transparent)}
+@keyframes sciFiEdge{0%,100%{opacity:.45}50%{opacity:1}}
+.panel:after,.sensor-dock:after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(85,230,255,.045),transparent 34%,transparent 72%,rgba(112,131,255,.045));animation:sciFiEdge 6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.panel:after,.sensor-dock:after{animation:none}}
+@media(prefers-reduced-transparency:reduce){.panel,.sensor-dock{background:rgba(6,18,37,.97)}}
+
 </style>
 </head>
 <body>
@@ -833,12 +880,12 @@ function flightPositionAt(seconds){
  return [home[0]+x,home[1]+y];
 }
 const scatteredTargets=[
- {p:[531,482],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
- {p:[574,449],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
- {p:[681,496],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
- {p:[610,537],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
- {p:[535,520],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
- {p:[664,536],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
+ {p:[538,482],name:"LOCAL SEARCH AREA",foundAt:65,zone:"LOCAL"},
+ {p:[578,451],name:"LOCAL SEARCH AREA",foundAt:66,zone:"LOCAL"},
+ {p:[679,495],name:"LOCAL SEARCH AREA",foundAt:67,zone:"LOCAL"},
+ {p:[612,533],name:"LOCAL SEARCH AREA",foundAt:68,zone:"LOCAL"},
+ {p:[542,518],name:"LOCAL SEARCH AREA",foundAt:69,zone:"LOCAL"},
+ {p:[663,532],name:"LOCAL SEARCH AREA",foundAt:70,zone:"LOCAL"}
 ];
 const markedSearchBoundary=[
  [539,435],[568,439],[592,450],[618,457],[646,462],[673,468],
@@ -858,7 +905,7 @@ function pointInsideMarkedSearchArea(point){
  return inside;
 }
 const launchDetectionOffsets=[
- [-28,-13],[-18,27],[22,-5],[26,43],[2,37]
+ [-25,-12],[-16,24],[20,-4],[23,39],[2,33]
 ].filter(([dx,dy])=>pointInsideMarkedSearchArea([launchTarget.p[0]+dx,launchTarget.p[1]+dy]));
 const scopedScatteredTargets=scatteredTargets.filter(target=>pointInsideMarkedSearchArea(target.p));
 let elapsed=0,lastCount=0,frameHandle=0,missionStartedAt=0,peopleVisible=true,routeVisible=true,markerByIndex={},popovers=[];
