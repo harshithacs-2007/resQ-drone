@@ -1084,10 +1084,10 @@ function tick(now){
  $("homeDistance").innerHTML=Math.round(haversine(home,pos))+'<small> m</small>';
 
  // Environmental channels follow the current area model; mission IO follows aircraft motion.
+ const tof=Math.max(0.25,alt+0.12+0.035*Math.sin(elapsed/5.5));
  if(systemMode!=="rpi_failure"){
   const phase=elapsed;
   const distanceFromHome=haversine(home,pos);
-  const tof=Math.max(0.25,alt+0.12+0.035*Math.sin(phase/5.5));
   const rssi=-66-20*Math.log10(1+distanceFromHome/8)-alt*0.10+1.1*Math.sin(phase/12);
   renderAreaReadings(phase,alt);
   $("proximity").textContent=alt<0.85?"OBJECT":"CLEAR";
