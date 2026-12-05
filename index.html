@@ -359,7 +359,7 @@
   </div>
  </div>
  <div class="sensor-grid">
-  <div class="sensor" id="airSensor"><div class="sensor-label">AIR QUALITY</div><div class="sensor-value" id="air">66 <small>US AQI</small></div><div class="sensor-note" id="airNote">VANDALUR MODEL · PM2.5 18.5 µg/m³</div></div>
+  <div class="sensor" id="airSensor"><div class="sensor-label">AIR QUALITY</div><div class="sensor-value" id="air">66 <small>US AQI</small></div><div class="sensor-note" id="airNote">AREA MODEL · PM2.5 18.5 µg/m³</div></div>
   <div class="sensor" id="tempSensor"><div class="sensor-label">TEMPERATURE</div><div class="sensor-value" id="temp">25.1 <small>°C</small></div><div class="sensor-note" id="tempNote">AREA MODEL · 22:20 IST</div></div>
   <div class="sensor" id="humiditySensor"><div class="sensor-label">HUMIDITY</div><div class="sensor-value" id="humidity">78 <small>%</small></div><div class="sensor-note" id="humidityNote">AREA MODEL · RELATIVE</div></div>
   <div class="sensor" id="pressureSensor"><div class="sensor-label">PRESSURE</div><div class="sensor-value" id="pressure">1010.7 <small>hPa</small></div><div class="sensor-note" id="pressureNote">SEA-LEVEL · AREA MODEL</div></div>
@@ -533,7 +533,7 @@ function renderAreaReadings(phase=0,altitude=0){
  $("temp").innerHTML=temperature.toFixed(1)+' <small>°C</small>';
  $("tempNote").textContent="DHT22 · "+height.toFixed(1)+" M AGL";
  $("humidity").innerHTML=humidity.toFixed(0)+' <small>%</small>';
- $("humidityNote").textContent="DHT22 · VANDALUR RH";
+ $("humidityNote").textContent="DHT22 · RELATIVE HUMIDITY";
  $("pressure").innerHTML=pressure.toFixed(1)+' <small>hPa</small>';
  $("pressureNote").textContent="BARO · "+windCardinal(c.windDirection)+" "+c.windSpeed.toFixed(1)+" km/h";
 }
