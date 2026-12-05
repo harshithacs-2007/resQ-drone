@@ -993,6 +993,7 @@ let terminalLastPersonCount=0;
 let terminalBooted=false;
 let terminalFinished=false;
 let terminalLaunchCommandShown=false;
+// Frame-tolerant event guards prevent launch and scan logs from being skipped between animation frames.
 const terminalMilestones=[
  {at:8,text:"CLIMB CHECK | ALTITUDE 1.5 m AGL",kind:"info"},
  {at:10,text:"CLIMB CHECK | ALTITUDE 3.0 m AGL",kind:"info"},
