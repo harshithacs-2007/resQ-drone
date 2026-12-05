@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
 :root{--night:#101514;--night2:#171e1b;--paper:#e9e8de;--white:#f2f1e9;--muted:#a8b0a6;--quiet:#78847a;--rule:rgba(229,234,216,.16);--safety:#74c7c0;--safety-soft:#b5e5df;--lime:#adcdbd;--red:#ef4f55;--display:"Barlow Condensed",sans-serif;--sans:"IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",monospace;--header-h:56px}
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--white);font-family:var(--sans)}button,select{font:inherit}button{color:inherit}
+*{box-sizing:border-box}html,body{width:100%;min-height:100%;height:auto;margin:0;overflow-x:hidden;overflow-y:auto;background:var(--night);color:var(--white);font-family:var(--sans)}button,select{font:inherit}button{color:inherit}
 .app{position:relative;z-index:400;width:100%;height:100vh;min-height:620px;display:flex;flex-direction:column;overflow:hidden;background:var(--night);pointer-events:none}
 .topbar{position:relative;z-index:80;flex:0 0 var(--header-h);height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 22px;background:#111715;border-bottom:1px solid #35423b;pointer-events:auto}
 .topbar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--safety)}.topbar:after{content:"";position:absolute;left:22px;right:22px;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--safety) 0 74px,rgba(229,234,216,.16) 74px 100%)}
@@ -427,6 +427,64 @@
  body.broadcast-mode .key-item{font-size:8.2px}
  body.broadcast-mode .hud-frame-label{font-size:8px;letter-spacing:.04em}
 }
+
+/* Mission output terminal — appended below the fixed-height flight dashboard. */
+.terminal-section{position:relative;width:100%;padding:30px clamp(14px,3vw,42px) 40px;background:#0c110f;border-top:1px solid rgba(181,229,223,.2);color:#e6eee7}
+.terminal-wrap{width:min(100%,1500px);margin:0 auto;border:1px solid rgba(181,229,223,.24);background:rgba(8,13,11,.96);box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.terminal-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 13px}
+.terminal-heading h2{margin:0;font:600 19px/1 var(--display);letter-spacing:.11em;color:#eaf2e9}
+.terminal-heading p{margin:5px 0 0;font:500 9px/1.35 var(--mono);letter-spacing:.08em;color:#809188}
+.terminal-window{border:1px solid rgba(181,229,223,.2);background:#080d0b}
+.terminal-titlebar{height:38px;display:flex;align-items:center;gap:11px;padding:0 13px;border-bottom:1px solid rgba(181,229,223,.18);background:linear-gradient(90deg,rgba(181,229,223,.075),rgba(181,229,223,.015))}
+.terminal-lights{display:flex;gap:5px;flex:none}
+.terminal-lights i{display:block;width:7px;height:7px;border-radius:50%;background:#69877b}
+.terminal-lights i:first-child{background:#bc7770}
+.terminal-lights i:nth-child(2){background:#b99e68}
+.terminal-lights i:nth-child(3){background:#7ca78e}
+.terminal-window-name{font:500 9px var(--mono);letter-spacing:.08em;color:#b4c7bd}
+.terminal-link{margin-left:auto;display:flex;align-items:center;gap:7px;font:500 8px var(--mono);letter-spacing:.09em;color:#9cd2bd}
+.terminal-link:before{content:"";width:6px;height:6px;border-radius:50%;background:#8bc9aa;box-shadow:0 0 9px rgba(139,201,170,.35)}
+.terminal-link.hold{color:#e69a91}
+.terminal-link.hold:before{background:#e27d72;box-shadow:0 0 9px rgba(226,125,114,.28)}
+.terminal-command{display:flex;align-items:center;gap:9px;min-height:39px;padding:8px 14px;border-bottom:1px solid rgba(181,229,223,.12);font:500 11px/1.4 var(--mono);overflow-wrap:anywhere;color:#b8c8be}
+.terminal-prompt{color:#88c9ad;white-space:nowrap}
+.terminal-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0}
+.terminal-pane{min-width:0;padding:14px 16px 16px}
+.terminal-pane+.terminal-pane{border-left:1px solid rgba(181,229,223,.16)}
+.terminal-pane-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid rgba(181,229,223,.13)}
+.terminal-pane-head strong{font:500 9px var(--mono);letter-spacing:.12em;color:#9db5a8}
+.terminal-pane-head span{font:500 8px var(--mono);letter-spacing:.07em;color:#6f8b7c}
+.terminal-metrics{display:grid;gap:0}
+.terminal-metric{display:grid;grid-template-columns:minmax(145px,1.2fr) 12px minmax(88px,.9fr) minmax(100px,1fr);align-items:baseline;gap:7px;padding:10px 0;border-bottom:1px solid rgba(181,229,223,.09);font:500 10px/1.35 var(--mono)}
+.terminal-metric:last-child{border-bottom:0}
+.terminal-metric .key{color:#92a99b;letter-spacing:.025em}
+.terminal-metric .equals{color:#587467}
+.terminal-metric output{min-width:0;color:#d5f0dc;font:500 11px var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.terminal-metric small{color:#6f8578;font:500 8px var(--mono);letter-spacing:.025em}
+.terminal-people{display:grid;gap:0;max-height:228px;overflow:auto;scrollbar-color:#456154 #0b100e;scrollbar-width:thin}
+.terminal-person{display:grid;grid-template-columns:88px minmax(0,1fr) 76px;align-items:center;gap:8px;min-height:34px;padding:6px 0;border-bottom:1px solid rgba(181,229,223,.09);font:500 9px/1.35 var(--mono)}
+.terminal-person:last-child{border-bottom:0}
+.terminal-person-id{color:#d1ead8;letter-spacing:.04em}
+.terminal-person-gps{color:#91bda7;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.terminal-person-state{justify-self:end;color:#718d7c;font-size:8px;letter-spacing:.04em}
+.terminal-empty{padding:18px 0;color:#708176;font:500 10px/1.6 var(--mono)}
+.terminal-foot{display:flex;align-items:flex-start;gap:8px;padding:11px 15px;border-top:1px solid rgba(181,229,223,.14);background:rgba(181,229,223,.025);font:500 8px/1.55 var(--mono);letter-spacing:.025em;color:#829187}
+.terminal-foot b{flex:none;color:#c6a777;font-weight:500}
+@media(max-width:760px){
+ .terminal-section{padding:22px 12px 28px}
+ .terminal-heading{align-items:flex-start;flex-direction:column;gap:6px}
+ .terminal-columns{grid-template-columns:1fr}
+ .terminal-pane+.terminal-pane{border-left:0;border-top:1px solid rgba(181,229,223,.16)}
+ .terminal-metric{grid-template-columns:minmax(112px,1.1fr) 8px minmax(78px,.8fr);gap:5px;font-size:9px}
+ .terminal-metric small{grid-column:3;justify-self:start}
+ .terminal-person{grid-template-columns:78px minmax(0,1fr) 66px;font-size:8px;gap:6px}
+}
+@media(max-width:390px){
+ .terminal-pane{padding:12px 10px}
+ .terminal-metric{grid-template-columns:minmax(104px,1fr) 7px minmax(70px,.8fr);font-size:8px}
+ .terminal-metric output{font-size:10px}
+}
+
 </style></head>
 <body>
 
@@ -507,6 +565,38 @@
  </div>
 </main>
 </div>
+
+<section class="terminal-section" aria-labelledby="terminal-heading">
+ <div class="terminal-wrap">
+  <div class="terminal-heading">
+   <div><h2 id="terminal-heading">MISSION OUTPUT</h2><p>DRONE DATA STREAM / COMMAND-LINE VIEW</p></div>
+  </div>
+  <div class="terminal-window" role="region" aria-label="Simulated drone command output">
+   <div class="terminal-titlebar">
+    <span class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="terminal-window-name">RPI TERMINAL — RESQ MISSION STREAM</span>
+    <span class="terminal-link" id="terminalLinkState">DEMO STREAM</span>
+   </div>
+   <div class="terminal-command"><span class="terminal-prompt">rpi@resq-drone:~$</span><span>./resq_stream --demo</span></div>
+   <div class="terminal-columns">
+    <section class="terminal-pane" aria-label="Telemetry values">
+     <div class="terminal-pane-head"><strong>STDOUT / TELEMETRY</strong><span id="terminalClock">00:00</span></div>
+     <div class="terminal-metrics">
+      <div class="terminal-metric"><span class="key">PRESSURE</span><span class="equals">=</span><output id="terminalPressure">--.- hPa</output><small>AREA MODEL</small></div>
+      <div class="terminal-metric"><span class="key">CO₂ EQUIVALENT*</span><span class="equals">=</span><output id="terminalCo2">420 ppm</output><small>DEMO VALUE</small></div>
+      <div class="terminal-metric"><span class="key">DISTANCE FROM GROUND</span><span class="equals">=</span><output id="terminalGround">--.-- m</output><small>TFMINI V2 MODEL</small></div>
+      <div class="terminal-metric"><span class="key">PERSONS IDENTIFIED</span><span class="equals">=</span><output id="terminalPersonCount">00</output><small>VISION STREAM</small></div>
+     </div>
+    </section>
+    <section class="terminal-pane" aria-label="Identified people and GPS coordinates">
+     <div class="terminal-pane-head"><strong>STDOUT / PERSON IDENTIFICATION</strong><span id="terminalDetectedCount">00 IDENTIFIED</span></div>
+     <div class="terminal-people" id="terminalPeople" aria-live="polite"><div class="terminal-empty">Waiting for person-detection events...</div></div>
+    </section>
+   </div>
+   <div class="terminal-foot"><b>DEMO OUTPUT</b><span>* CO₂ and GPS rows are synthetic demonstration values. The map is not georeferenced; these coordinates are illustrative, not real survivor fixes. Pressure is an area-model value and the TFmini V2 distance follows the mission simulation. MQ-135 alone cannot provide a selective, calibrated CO₂ ppm reading.</span></div>
+  </div>
+ </div>
+</section>
 
 <script>
 if(new URLSearchParams(location.search).get("broadcast")==="1")document.body.classList.add("broadcast-mode");
@@ -911,6 +1001,55 @@ function altitudeAt(seconds){
   h01*endValue+
   h11*span*altitudeTangents[index+1];
 }
+
+const terminalPeopleNode=$("terminalPeople");
+const terminalClockNode=$("terminalClock");
+const terminalPressureNode=$("terminalPressure");
+const terminalCo2Node=$("terminalCo2");
+const terminalGroundNode=$("terminalGround");
+const terminalPersonCountNode=$("terminalPersonCount");
+const terminalDetectedCountNode=$("terminalDetectedCount");
+const terminalLinkStateNode=$("terminalLinkState");
+let lastTerminalSecond=-1;
+const terminalLaunchOffsets=[[-2,-1],[2,-1],[-1,2],[1,2],[0,0]];
+function terminalTimestamp(seconds){
+ const whole=Math.max(0,Math.floor(seconds));
+ return String(Math.floor(whole/60)).padStart(2,"0")+":"+String(whole%60).padStart(2,"0");
+}
+function terminalGps(point){
+ const degreesPerMapPixel=0.0000038;
+ const latitude=12.84245-(point[1]-home[1])*degreesPerMapPixel;
+ const longitude=80.15387+(point[0]-home[0])*degreesPerMapPixel;
+ return latitude.toFixed(6)+" N, "+longitude.toFixed(6)+" E";
+}
+function renderTerminalOutput(time,altitude,groundDistance,rows){
+ const second=Math.floor(time);
+ if(second===lastTerminalSecond&&rows.length===Number(terminalPersonCountNode.textContent))return;
+ lastTerminalSecond=second;
+ const stamp=terminalTimestamp(time);
+ const pressure=areaConditions.pressure*Math.exp(-Math.max(0,altitude)/8434);
+ const co2=420+Math.round(4*Math.sin(time/23));
+ terminalClockNode.textContent=stamp;
+ terminalPressureNode.textContent=systemMode==="rpi_failure"?"HOLD":pressure.toFixed(1)+" hPa";
+ terminalCo2Node.textContent=systemMode==="rpi_failure"?"HOLD":co2+" ppm";
+ terminalGroundNode.textContent=systemMode==="rpi_failure"||systemMode==="sensor_failure"?"NO DATA":groundDistance.toFixed(2)+" m";
+ terminalPersonCountNode.textContent=String(rows.length).padStart(2,"0");
+ terminalDetectedCountNode.textContent=String(rows.length).padStart(2,"0")+" IDENTIFIED";
+ terminalLinkStateNode.textContent=systemMode==="rpi_failure"?"LINK HOLD":"DEMO STREAM";
+ terminalLinkStateNode.classList.toggle("hold",systemMode==="rpi_failure"||systemMode==="sensor_failure");
+ if(!rows.length){
+  terminalPeopleNode.innerHTML='<div class="terminal-empty">['+stamp+'] Awaiting AI person-detection events...</div>';
+  return;
+ }
+ terminalPeopleNode.innerHTML=rows.map(row=>{
+  const point=row.index<5
+   ?[home[0]+terminalLaunchOffsets[row.index][0],home[1]+terminalLaunchOffsets[row.index][1]]
+   :row.coord;
+  const person=String(row.index+1).padStart(2,"0");
+  return '<div class="terminal-person"><span class="terminal-person-id">PERSON '+person+'</span><span class="terminal-person-gps">'+terminalGps(point)+'</span><span class="terminal-person-state">DEMO FIX</span></div>';
+ }).join("");
+}
+
 function tick(now){
  elapsed=Math.min(125,(now-missionStartedAt)/1000);
  const airborne=elapsed>=5&&elapsed<125;
@@ -978,6 +1117,7 @@ function tick(now){
  $("locationList").innerHTML=registerRows.length?registerRows.map(row=>'<div class="location-item" data-target-index="'+row.index+'"><div class="loc-number">'+String(row.index+1).padStart(2,"0")+'</div><div><div class="loc-name">'+row.label+'</div><div class="loc-coord">LOCAL FIX</div></div><span class="loc-state">MARKED</span></div>').join(""):'<div class="log-item"><i class="log-dot"></i><div class="log-copy">GPS SWEEP ACTIVE<small>AWAITING TARGET FIX</small></div></div>';
 
  setLog(elapsed);
+ renderTerminalOutput(elapsed,alt,tof,registerRows);
  if(elapsed>=125){
   cancelAnimationFrame(frameHandle);
   $("aircraftStatus").textContent="GROUND STANDBY";
